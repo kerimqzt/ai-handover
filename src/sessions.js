@@ -17,7 +17,7 @@ import { debug } from './util/debug.js';
  * @property {AgentName|AgentName[]} [agent] Only these agents.
  * @property {AgentName[]} [exclude]      Skip these agents.
  * @property {NodeJS.ProcessEnv} [env]    Environment for resolving agent homes (default: process.env).
- * @property {string[]} [notices]         Receives human-readable notices (e.g. "needs Node 22.5").
+ * @property {string[]} [notices]         Receives human-readable notices (e.g. "needs Node 22.13").
  */
 
 /**

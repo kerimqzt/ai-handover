@@ -4,7 +4,7 @@ import { debug } from './debug.js';
 let loading = null;
 
 /**
- * Load `node:sqlite` (Node >= 22.5) if this runtime has it, without printing
+ * Load `node:sqlite` (Node >= 22.13, or 22.5+ with --experimental-sqlite) if this runtime has it, without printing
  * its ExperimentalWarning. Resolves to null on older runtimes.
  * @returns {Promise<any|null>}
  */

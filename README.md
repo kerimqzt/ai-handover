@@ -103,7 +103,7 @@ Briefs are written to `.ai-baton/` in the current directory. ai-baton never edit
 | [Claude Code](https://code.claude.com/docs) | `~/.claude/projects/<project>/<id>.jsonl` (`CLAUDE_CONFIG_DIR`) | verified |
 | [Codex CLI](https://github.com/openai/codex) | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (`CODEX_HOME`) | verified |
 | [Gemini CLI](https://github.com/google-gemini/gemini-cli) | `~/.gemini/tmp/<project>/chats/session-*.jsonl` and older `.json` (`GEMINI_CLI_HOME`) | verified |
-| [OpenCode](https://github.com/anomalyco/opencode) 1.x | `~/.local/share/opencode/opencode.db` (`XDG_DATA_HOME`, `OPENCODE_DB`), needs Node >= 22.5 | verified |
+| [OpenCode](https://github.com/anomalyco/opencode) 1.x | `~/.local/share/opencode/opencode.db` (`XDG_DATA_HOME`, `OPENCODE_DB`), needs Node >= 22.13 | verified |
 | OpenCode < 1.2 | `~/.local/share/opencode/storage/` JSON files | verified (source) |
 | OpenCode 2.x | `session_v2` tables in the same database | experimental |
 | [Pi](https://github.com/earendil-works/pi) | `~/.pi/agent/sessions/--<cwd>--/*.jsonl` (`PI_CODING_AGENT_DIR`) | verified (source) |
@@ -137,7 +137,7 @@ Everything stays on your machine. ai-baton only reads local session files (SQLit
 
 ## Requirements
 
-Node.js 18 or newer. Reading OpenCode's SQLite database needs Node.js 22.5 or newer (built-in `node:sqlite`); on older versions OpenCode SQLite sessions are skipped with a note.
+Node.js 18 or newer. Reading OpenCode's SQLite database needs Node.js 22.13 or newer (built-in `node:sqlite`; 22.5 to 22.12 only with `--experimental-sqlite`); on older versions OpenCode SQLite sessions are skipped with a note.
 
 ## Development
 

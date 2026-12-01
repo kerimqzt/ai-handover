@@ -231,7 +231,7 @@ on every OS including Windows (`xdg-basedir`;
 (`packages/core/src/database/database.ts` on `v1`). ai-baton reads all
 `opencode*.db` files in the data dir.
 
-**SQLite needs Node >= 22.5.** ai-baton uses the built-in `node:sqlite`
+**SQLite needs Node >= 22.13** (22.5 to 22.12 behind `--experimental-sqlite`). ai-baton uses the built-in `node:sqlite`
 module, opened read-only. On older Node versions OpenCode SQLite sessions
 are skipped with a notice; everything else works.
 

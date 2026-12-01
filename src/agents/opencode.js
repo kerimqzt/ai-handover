@@ -6,7 +6,7 @@
  * `opencode-<channel>.db`; `OPENCODE_DB` overrides): v1.x uses the
  * `session` / `message` / `part` tables, v2.x uses `session_v2` /
  * `session_message` / `session_part`. Older installs kept JSON files under
- * `storage/session|message|part/`. SQLite needs `node:sqlite` (Node >= 22.5);
+ * `storage/session|message|part/`. SQLite needs `node:sqlite` (Node >= 22.13, or 22.5+ with --experimental-sqlite);
  * on older Node versions only the JSON layout is read. See docs/formats.md.
  */
 import path from 'node:path';
@@ -61,7 +61,7 @@ const opencode = {
     if (files.length && !(await loadSqlite())) {
       if (!warnedNoSqlite) {
         warnedNoSqlite = true;
-        opencode.notices.push(`OpenCode stores sessions in SQLite; reading them needs Node.js >= 22.5 (running ${process.version}).`);
+        opencode.notices.push(`OpenCode stores sessions in SQLite; reading them needs Node.js >= 22.13 (running ${process.version}).`);
       }
     } else {
       for (const dbFile of files) {
@@ -87,7 +87,7 @@ const opencode = {
       const dbFile = file.slice(0, hash);
       const id = file.slice(hash + 1);
       const db = await openReadOnly(dbFile);
-      if (!db) throw new Error(`Cannot open OpenCode database ${dbFile}${(await loadSqlite()) ? '' : ' (needs Node.js >= 22.5)'}`);
+      if (!db) throw new Error(`Cannot open OpenCode database ${dbFile}${(await loadSqlite()) ? '' : ' (needs Node.js >= 22.13)'}`);
       try {
         return readDbSession(db, dbFile, id, options);
       } finally {
