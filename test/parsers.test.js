@@ -21,14 +21,14 @@ describe('path encoders', () => {
   test('Claude Code project dir name', () => {
     assert.equal(encodeClaudeProjectDir('C:\\Users\\dev\\demo-app'), 'C--Users-dev-demo-app');
     assert.equal(encodeClaudeProjectDir('/home/dev/my_app.v2'), '-home-dev-my-app-v2');
-    assert.equal(encodeClaudeProjectDir('D:\\Projeler\\Kerim İş'), 'D--Projeler-Kerim---');
+    assert.equal(encodeClaudeProjectDir('D:\\Work\\Zoë Ünal'), 'D--Work-Zo---nal');
     const long = '/home/dev/' + 'x'.repeat(250);
     const enc = encodeClaudeProjectDir(long);
     assert.equal(enc.slice(0, 200), long.replace(/[^a-zA-Z0-9]/g, '-').slice(0, 200));
     assert.match(enc, /^.{200}-[0-9a-z]+$/);
   });
   test('Pi session dir name', () => {
-    if (process.platform === 'win32') assert.equal(encodePiDir('D:\\Projeler\\Odoo Apps'), '--D--Projeler-Odoo Apps--');
+    if (process.platform === 'win32') assert.equal(encodePiDir('D:\\Work\\My App'), '--D--Work-My App--');
     else assert.equal(encodePiDir('/home/dev/demo-app'), '--home-dev-demo-app--');
   });
   test('Gemini legacy project hash is sha256 of the resolved path', () => {
