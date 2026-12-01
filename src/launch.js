@@ -56,12 +56,13 @@ export function findOnPath(bin, env = process.env) {
 }
 
 /**
- * Short prompt that points the agent at the brief file. Uses only
- * characters that survive every shell unquoted-in-quotes (no `"`, `%`, `!`).
- * @param {string} relPath  brief path relative to the working directory
+ * Short, single-line prompt that points the agent at the brief file. It
+ * must survive being wrapped in double quotes by cmd.exe, PowerShell and
+ * POSIX shells, so `"`, `%`, `!`, `$`, backticks and line breaks are removed.
+ * @param {string} briefPath  brief path, relative to the working directory when possible
  */
-export function pointerPrompt(relPath) {
-  const safe = relPath.replace(/\\/g, '/').replace(/[^A-Za-z0-9._/-]/g, '_');
+export function pointerPrompt(briefPath) {
+  const safe = briefPath.replace(/\\/g, '/').replace(/["%!$`\r\n]/g, '');
   return `Read the handoff brief in ${safe} and continue the task described there from where the previous agent stopped.`;
 }
 

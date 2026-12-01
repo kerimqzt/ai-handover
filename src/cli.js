@@ -324,7 +324,8 @@ async function cmdHandoff(target, args, out, err, env) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-');
   const file = args.output ? path.resolve(args.cwd, args.output) : path.join(args.cwd, '.ai-baton', `brief-${stamp}.md`);
   writeFile(file, brief);
-  const rel = path.relative(args.cwd, file) || file;
+  const relative = path.relative(args.cwd, file);
+  const rel = !relative || relative.startsWith('..') || path.isAbsolute(relative) ? file : relative;
   out.write(`Handoff brief from ${LABEL[session.agent]} session ${shortId(session.id)} written to ${rel} (~${estimateTokens(brief)} tokens).\n`);
   if (!args.output) gitignoreHint(args.cwd, out);
 
