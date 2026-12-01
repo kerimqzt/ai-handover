@@ -1,0 +1,32 @@
+{
+  "sessionId": "ef567890-0000-4000-8000-000000000002",
+  "projectHash": "1111111111111111111111111111111111111111111111111111111111111111",
+  "startTime": "2025-10-01T12:00:00.000Z",
+  "lastUpdated": "2025-10-01T12:05:00.000Z",
+  "messages": [
+    {
+      "id": "x1",
+      "timestamp": "2025-10-01T12:00:00.000Z",
+      "type": "user",
+      "content": "Rename the fetchUser function to loadUser"
+    },
+    {
+      "id": "x2",
+      "timestamp": "2025-10-01T12:01:00.000Z",
+      "type": "gemini",
+      "content": "Renamed it in api.ts.",
+      "model": "gemini-2.5-pro",
+      "toolCalls": [
+        {
+          "id": "c1",
+          "name": "replace",
+          "args": { "file_path": "src/api.ts", "old_string": "fetchUser", "new_string": "loadUser" },
+          "status": "success",
+          "timestamp": "2025-10-01T12:01:00.000Z",
+          "resultDisplay": { "fileDiff": "@@ -1 +1 @@", "fileName": "api.ts", "filePath": "src/api.ts" },
+          "result": [{ "functionResponse": { "id": "c1", "name": "replace", "response": { "output": "Successfully modified file" } } }]
+        }
+      ]
+    }
+  ]
+}

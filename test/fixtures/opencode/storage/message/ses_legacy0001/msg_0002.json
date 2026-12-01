@@ -1,0 +1,27 @@
+{
+  "id": "msg_0002",
+  "sessionID": "ses_legacy0001",
+  "role": "assistant",
+  "parentID": "msg_0001",
+  "time": {
+    "created": 1793520060000,
+    "completed": 1793520120000
+  },
+  "modelID": "claude-sonnet-4-5",
+  "providerID": "anthropic",
+  "mode": "build",
+  "path": {
+    "cwd": "__CWD__",
+    "root": "__CWD__"
+  },
+  "cost": 0,
+  "tokens": {
+    "input": 10,
+    "output": 10,
+    "reasoning": 0,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "prt_0003",
+  "sessionID": "ses_legacy0001",
+  "messageID": "msg_0002",
+  "type": "tool",
+  "callID": "c1",
+  "tool": "edit",
+  "state": {
+    "status": "completed",
+    "input": {
+      "filePath": "__CWD__/src/routes/users.js",
+      "oldString": "find()",
+      "newString": "find().limit(limit)"
+    },
+    "output": "Edit applied",
+    "title": "src/routes/users.js",
+    "metadata": {},
+    "time": {
+      "start": 1,
+      "end": 2
+    }
+  }
+}

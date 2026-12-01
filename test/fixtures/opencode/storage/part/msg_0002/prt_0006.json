@@ -1,0 +1,17 @@
+{
+  "id": "prt_0006",
+  "sessionID": "ses_legacy0001",
+  "messageID": "msg_0002",
+  "type": "step-finish",
+  "reason": "stop",
+  "cost": 0,
+  "tokens": {
+    "input": 1,
+    "output": 1,
+    "reasoning": 0,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  }
+}

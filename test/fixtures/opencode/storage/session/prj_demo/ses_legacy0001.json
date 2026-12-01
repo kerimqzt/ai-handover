@@ -1,0 +1,11 @@
+{
+  "id": "ses_legacy0001",
+  "projectID": "prj_demo",
+  "directory": "__CWD__",
+  "title": "Add pagination to /users",
+  "version": "1.1.60",
+  "time": {
+    "created": 1793520000000,
+    "updated": 1793520600000
+  }
+}

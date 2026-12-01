@@ -1,0 +1,21 @@
+{
+  "id": "prt_0004",
+  "sessionID": "ses_legacy0001",
+  "messageID": "msg_0002",
+  "type": "tool",
+  "callID": "c2",
+  "tool": "bash",
+  "state": {
+    "status": "error",
+    "input": {
+      "command": "npm run lint",
+      "description": "lint"
+    },
+    "error": "eslint: 2 problems",
+    "metadata": {},
+    "time": {
+      "start": 3,
+      "end": 4
+    }
+  }
+}

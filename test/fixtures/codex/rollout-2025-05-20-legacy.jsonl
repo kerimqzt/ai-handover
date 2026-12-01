@@ -1,0 +1,4 @@
+{"id":"0196ee00-0000-7000-8000-000000000003","timestamp":"2025-05-20T12:00:00.000Z","instructions":null}
+{"type":"message","role":"user","content":[{"type":"input_text","text":"Explain what main.go does"}]}
+{"record_type":"state"}
+{"type":"message","role":"assistant","content":[{"type":"output_text","text":"It starts an HTTP server on port 8080."}]}

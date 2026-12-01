@@ -1,0 +1,411 @@
+{
+  "v1": {
+    "session": [
+      {
+        "id": "ses_v1demo0001",
+        "project_id": "prj_demo",
+        "parent_id": null,
+        "slug": "v1-demo",
+        "directory": "__CWD__",
+        "title": "Cache the settings query",
+        "version": "1.18.0",
+        "time_created": 1796018400000,
+        "time_updated": 1796019000000
+      },
+      {
+        "id": "ses_v1child001",
+        "project_id": "prj_demo",
+        "parent_id": "ses_v1demo0001",
+        "slug": "child",
+        "directory": "__CWD__",
+        "title": "Subtask",
+        "version": "1.18.0",
+        "time_created": 1796018500000,
+        "time_updated": 1796018600000
+      }
+    ],
+    "message": [
+      {
+        "id": "msg_v1a",
+        "session_id": "ses_v1demo0001",
+        "time_created": 1796018400000,
+        "data": {
+          "role": "user",
+          "time": {
+            "created": 1796018400000
+          },
+          "agent": "build",
+          "model": {
+            "providerID": "opencode",
+            "modelID": "big-pickle"
+          }
+        }
+      },
+      {
+        "id": "msg_v1b",
+        "session_id": "ses_v1demo0001",
+        "time_created": 1796018460000,
+        "data": {
+          "role": "assistant",
+          "parentID": "msg_v1a",
+          "mode": "build",
+          "agent": "build",
+          "path": {
+            "cwd": "__CWD__",
+            "root": "__CWD__"
+          },
+          "cost": 0,
+          "tokens": {
+            "input": 1,
+            "output": 1,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "modelID": "big-pickle",
+          "providerID": "opencode",
+          "time": {
+            "created": 1796018460000,
+            "completed": 1796018500000
+          }
+        }
+      },
+      {
+        "id": "msg_v1c",
+        "session_id": "ses_v1demo0001",
+        "time_created": 1796018900000,
+        "data": {
+          "role": "user",
+          "time": {
+            "created": 1796018900000
+          },
+          "agent": "build"
+        }
+      },
+      {
+        "id": "msg_v1d",
+        "session_id": "ses_v1demo0001",
+        "time_created": 1796018950000,
+        "data": {
+          "role": "assistant",
+          "parentID": "msg_v1c",
+          "modelID": "big-pickle",
+          "providerID": "opencode",
+          "time": {
+            "created": 1796018950000
+          },
+          "error": {
+            "name": "APIError",
+            "data": {
+              "message": "Rate limit exceeded"
+            }
+          }
+        }
+      }
+    ],
+    "part": [
+      {
+        "id": "prt_v1a",
+        "message_id": "msg_v1a",
+        "session_id": "ses_v1demo0001",
+        "data": {
+          "type": "text",
+          "text": "Cache the settings query in memory for 60 seconds"
+        }
+      },
+      {
+        "id": "prt_v1b",
+        "message_id": "msg_v1b",
+        "session_id": "ses_v1demo0001",
+        "data": {
+          "type": "step-start",
+          "snapshot": "abc"
+        }
+      },
+      {
+        "id": "prt_v1c",
+        "message_id": "msg_v1b",
+        "session_id": "ses_v1demo0001",
+        "data": {
+          "type": "reasoning",
+          "text": "hidden opencode reasoning",
+          "time": {
+            "start": 1,
+            "end": 2
+          }
+        }
+      },
+      {
+        "id": "prt_v1d",
+        "message_id": "msg_v1b",
+        "session_id": "ses_v1demo0001",
+        "data": {
+          "type": "tool",
+          "callID": "c1",
+          "tool": "write",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "__CWD__/src/cache.js",
+              "content": "export const cache = new Map();"
+            },
+            "output": "Wrote file",
+            "title": "src/cache.js",
+            "metadata": {},
+            "time": {
+              "start": 1,
+              "end": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "prt_v1e",
+        "message_id": "msg_v1b",
+        "session_id": "ses_v1demo0001",
+        "data": {
+          "type": "tool",
+          "callID": "c2",
+          "tool": "todowrite",
+          "state": {
+            "status": "completed",
+            "input": {
+              "todos": [
+                {
+                  "content": "Add cache module",
+                  "status": "completed",
+                  "priority": "high"
+                },
+                {
+                  "content": "Invalidate on save",
+                  "status": "in_progress",
+                  "priority": "high"
+                }
+              ]
+            },
+            "output": "ok",
+            "title": "todos",
+            "metadata": {},
+            "time": {
+              "start": 1,
+              "end": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "prt_v1f",
+        "message_id": "msg_v1b",
+        "session_id": "ses_v1demo0001",
+        "data": {
+          "type": "text",
+          "text": "Added src/cache.js with a 60s TTL map."
+        }
+      },
+      {
+        "id": "prt_v1g",
+        "message_id": "msg_v1c",
+        "session_id": "ses_v1demo0001",
+        "data": {
+          "type": "text",
+          "text": "Now invalidate it when settings are saved"
+        }
+      }
+    ],
+    "todo": [
+      {
+        "session_id": "ses_v1demo0001",
+        "content": "Add cache module",
+        "status": "completed",
+        "priority": "high",
+        "position": 0
+      },
+      {
+        "session_id": "ses_v1demo0001",
+        "content": "Invalidate on save",
+        "status": "in_progress",
+        "priority": "high",
+        "position": 1
+      }
+    ]
+  },
+  "v2": {
+    "session_v2": [
+      {
+        "id": "ses_v2demo0001",
+        "project_id": "prj_demo",
+        "parent_id": null,
+        "slug": "v2-demo",
+        "directory": "__CWD__",
+        "title": null,
+        "version": "2.4.3",
+        "time_created": 1795934800000,
+        "time_updated": 1795935400000
+      }
+    ],
+    "session_message": [
+      {
+        "id": "m1",
+        "session_id": "ses_v2demo0001",
+        "type": "user",
+        "seq": 1,
+        "time_created": 1795934800000,
+        "data": {
+          "text": "Upgrade the router to v7",
+          "time": {
+            "created": 1795934800000
+          }
+        }
+      },
+      {
+        "id": "m2",
+        "session_id": "ses_v2demo0001",
+        "type": "assistant",
+        "seq": 2,
+        "time_created": 1795934860000,
+        "data": {
+          "agent": "build",
+          "model": {
+            "id": "gpt-5",
+            "providerID": "openai"
+          },
+          "content": [],
+          "time": {
+            "created": 1795934860000
+          }
+        }
+      },
+      {
+        "id": "m3",
+        "session_id": "ses_v2demo0001",
+        "type": "shell",
+        "seq": 3,
+        "time_created": 1795934900000,
+        "data": {
+          "shellID": "s1",
+          "command": "git diff --stat",
+          "status": "exited",
+          "exit": 0,
+          "output": {
+            "output": " src/router.js | 4 ++--",
+            "cursor": 0,
+            "size": 20,
+            "truncated": false
+          },
+          "time": {
+            "created": 1795934900000
+          }
+        }
+      },
+      {
+        "id": "m4",
+        "session_id": "ses_v2demo0001",
+        "type": "compaction",
+        "seq": 4,
+        "time_created": 1795934950000,
+        "data": {
+          "status": "completed",
+          "reason": "auto",
+          "summary": "Router upgrade started; routes file migrated.",
+          "time": {
+            "created": 1795934950000
+          }
+        }
+      },
+      {
+        "id": "m5",
+        "session_id": "ses_v2demo0001",
+        "type": "synthetic",
+        "seq": 5,
+        "time_created": 1795934960000,
+        "data": {
+          "text": "SYNTHETIC context must be hidden",
+          "time": {
+            "created": 1795934960000
+          }
+        }
+      },
+      {
+        "id": "m6",
+        "session_id": "ses_v2demo0001",
+        "type": "assistant",
+        "seq": 6,
+        "time_created": 1795935000000,
+        "data": {
+          "agent": "build",
+          "model": {
+            "id": "gpt-5",
+            "providerID": "openai"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Inline content: migrated the remaining loaders."
+            }
+          ],
+          "time": {
+            "created": 1795935000000
+          }
+        }
+      }
+    ],
+    "session_part": [
+      {
+        "message_id": "m2",
+        "session_id": "ses_v2demo0001",
+        "ordinal": 0,
+        "type": "text",
+        "call_id": null,
+        "data": {
+          "type": "text",
+          "text": "Updating the router config."
+        }
+      },
+      {
+        "message_id": "m2",
+        "session_id": "ses_v2demo0001",
+        "ordinal": 1,
+        "type": "tool",
+        "call_id": "t1",
+        "data": {
+          "type": "tool",
+          "id": "t1",
+          "name": "patch",
+          "state": {
+            "status": "completed",
+            "input": {
+              "patchText": "*** Begin Patch\n*** Update File: src/router.js\n@@\n-old\n+new\n*** End Patch"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Patched src/router.js"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "message_id": "m2",
+        "session_id": "ses_v2demo0001",
+        "ordinal": 2,
+        "type": "tool",
+        "call_id": "t2",
+        "data": {
+          "type": "tool",
+          "id": "t2",
+          "name": "shell",
+          "state": {
+            "status": "error",
+            "input": {
+              "command": "npm test"
+            },
+            "error": "2 failing"
+          }
+        }
+      }
+    ]
+  }
+}

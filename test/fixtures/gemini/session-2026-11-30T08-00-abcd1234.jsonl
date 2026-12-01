@@ -1,0 +1,15 @@
+{"sessionId":"abcd1234-0000-4000-8000-000000000001","projectHash":"0000000000000000000000000000000000000000000000000000000000000000","startTime":"2026-11-30T08:00:00.000Z","lastUpdated":"2026-11-30T08:00:00.000Z","kind":"main"}
+{"id":"m1","timestamp":"2026-11-30T08:00:01.000Z","type":"user","content":[{"text":"Write unit tests for the slugify helper"}]}
+{"id":"m2","timestamp":"2026-11-30T08:00:05.000Z","type":"gemini","content":"I'll create the test file.","thoughts":[{"subject":"Plan","description":"hidden thought","timestamp":"2026-11-30T08:00:04.000Z"}],"model":"gemini-2.5-pro","toolCalls":[{"id":"t1","name":"write_file","args":{"file_path":"__CWD__/test/slugify.test.js","content":"test('slugify', () => {});"},"status":"executing","timestamp":"2026-11-30T08:00:05.000Z"}]}
+{"id":"m2","timestamp":"2026-11-30T08:00:05.000Z","type":"gemini","content":"I'll create the test file.","thoughts":[],"model":"gemini-2.5-pro","tokens":{"input":100,"output":20,"cached":0,"total":120},"toolCalls":[{"id":"t1","name":"write_file","args":{"file_path":"__CWD__/test/slugify.test.js","content":"test('slugify', () => {});"},"status":"success","timestamp":"2026-11-30T08:00:05.000Z","result":[{"functionResponse":{"id":"t1","name":"write_file","response":{"output":"Successfully created and wrote to new file."}}}]}]}
+{"$set":{"lastUpdated":"2026-11-30T08:00:06.000Z"}}
+{"id":"m3","timestamp":"2026-11-30T08:00:10.000Z","type":"user","content":[{"text":"REWOUND prompt that should disappear"}]}
+{"id":"m4","timestamp":"2026-11-30T08:00:11.000Z","type":"gemini","content":"REWOUND answer","model":"gemini-2.5-pro"}
+{"$rewindTo":"m3"}
+{"id":"m5","timestamp":"2026-11-30T08:01:00.000Z","type":"user","content":[{"text":"Now run the tests"}],"displayContent":[{"text":"Now run the tests"}]}
+{"id":"m6","timestamp":"2026-11-30T08:01:05.000Z","type":"gemini","content":"Running them.","model":"gemini-2.5-flash","toolCalls":[{"id":"t2","name":"run_shell_command","args":{"command":"npm test -- slugify","description":"run tests"},"status":"success","timestamp":"2026-11-30T08:01:05.000Z","resultDisplay":"4 passing"}]}
+{"$patch":{"id":"m6","content":"All 4 tests pass. Next: cover unicode input."}}
+{"id":"m7","timestamp":"2026-11-30T08:01:30.000Z","type":"info","content":"Request cancelled."}
+{"id":"m8","timestamp":"2026-11-30T08:02:00.000Z","type":"error","content":"Quota exceeded for quota metric 'Gemini 2.5 Pro Requests'."}
+{"$set":{"summary":"Slugify unit tests","lastUpdated":"2026-11-30T08:02:00.000Z"}}
+{"id":"m9","timestamp":"2026-11-30T08:02:01.000Z","type":"user","content":[{"text":"half written line
