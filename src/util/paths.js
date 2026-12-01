@@ -86,19 +86,21 @@ export function findGitRoot(dir) {
  * Build a matcher deciding whether a session cwd belongs to the project the
  * user is in. Sessions started in the current directory always match; inside
  * a git repository, sessions started anywhere in the same work tree match too.
+ * The home directory and filesystem roots are never treated as a project
+ * that contains everything below them: there only exact matches count.
  * @param {string} cwd
- * @returns {{ cwd: string, root: string, matches: (sessionCwd: string|undefined) => boolean }}
+ * @returns {{ cwd: string, root: string|undefined, matches: (sessionCwd: string|undefined) => boolean }}
  */
 export function projectMatcher(cwd) {
   const abs = path.resolve(cwd);
-  const root = findGitRoot(abs) || abs;
   const home = normDir(os.homedir());
-  // Never treat the whole home directory as one "project".
-  const effectiveRoot = normDir(root) === home ? abs : root;
+  const isTop = (/** @type {string} */ p) => normDir(p) === home || path.dirname(path.resolve(p)) === path.resolve(p);
+  const git = findGitRoot(abs);
+  const root = git && !isTop(git) ? git : isTop(abs) ? undefined : abs;
   return {
     cwd: abs,
-    root: effectiveRoot,
-    matches: (sessionCwd) => !!sessionCwd && (normDir(sessionCwd) === normDir(abs) || isInside(sessionCwd, effectiveRoot)),
+    root,
+    matches: (sessionCwd) => !!sessionCwd && (normDir(sessionCwd) === normDir(abs) || (!!root && isInside(sessionCwd, root))),
   };
 }
 

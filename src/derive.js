@@ -30,7 +30,6 @@ const PATH_KEYS = ['file_path', 'filePath', 'path', 'notebook_path', 'absolute_p
 export function deriveFacts(session) {
   /** @type {string[]} */
   const files = [];
-  const seenFiles = new Set();
   /** @type {string[]} */
   const commands = [];
   /** @type {TodoItem[]|null} */
@@ -41,13 +40,7 @@ export function deriveFacts(session) {
   for (const m of session.messages) {
     if (m.role === 'user' && m.text.trim()) userPrompts.push(m.text);
     for (const tc of m.toolCalls || []) {
-      for (const f of filesFromToolCall(tc)) {
-        const key = process.platform === 'win32' ? f.toLowerCase() : f;
-        if (!seenFiles.has(key)) {
-          seenFiles.add(key);
-          files.push(f);
-        }
-      }
+      files.push(...filesFromToolCall(tc));
       const cmd = commandFromToolCall(tc);
       if (cmd && commands[commands.length - 1] !== cmd) commands.push(cmd);
       const t = todosFromToolCall(tc);
@@ -55,8 +48,21 @@ export function deriveFacts(session) {
     }
   }
   if (session.todos && session.todos.length) todos = session.todos;
+  // De-duplicate after making paths relative, ignoring slash direction (and
+  // case for Windows-style paths).
+  /** @type {string[]} */
+  const filesTouched = [];
+  const seen = new Set();
+  for (const f of files) {
+    const rel = relativise(f, session.cwd);
+    let key = rel.replace(/\\/g, '/').replace(/^\.\//, '');
+    if (process.platform === 'win32' || /^[A-Za-z]:/.test(key) || /^[A-Za-z]:/.test(session.cwd || '')) key = key.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    filesTouched.push(rel);
+  }
   return {
-    filesTouched: files.map((f) => relativise(f, session.cwd)),
+    filesTouched,
     commandsRun: commands,
     firstUserGoal: userPrompts[0],
     lastUserGoal: userPrompts[userPrompts.length - 1],

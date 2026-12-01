@@ -35,7 +35,8 @@ const AGENT_LABEL = /** @type {Record<string, string>} */ ({
  * @returns {string}
  */
 export function toBrief(session, opts = {}) {
-  const maxTokens = Math.max(500, Math.floor(opts.maxTokens || DEFAULT_MAX_TOKENS));
+  const requested = Number(opts.maxTokens);
+  const maxTokens = Math.max(500, Math.floor(Number.isFinite(requested) && requested > 0 ? requested : DEFAULT_MAX_TOKENS));
   const budget = maxTokens * CHARS_PER_TOKEN;
   const keepLast = Math.max(1, Math.floor(opts.lastAssistant ?? 3));
   const facts = opts.derived || deriveFacts(session);

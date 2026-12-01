@@ -63,6 +63,9 @@ export async function makeFakeHome() {
   fs.writeFileSync(path.join(gemini, 'projects.json'), JSON.stringify({ projects: { [geminiRegistryKey(project)]: 'demo-app' } }));
   fs.writeFileSync(path.join(gemini, 'tmp', 'demo-app', '.project_root'), geminiRegistryKey(project));
   placeFixture('gemini/session-2026-11-30T08-00-abcd1234.jsonl', path.join(gemini, 'tmp', 'demo-app', 'chats', 'session-2026-11-30T08-00-abcd1234.jsonl'), project, '2026-11-30T08:02:01Z');
+  // Gemini CLI's migration copies hash folders to slug folders, so the same
+  // session can exist twice; it must be listed once.
+  placeFixture('gemini/session-2026-11-30T08-00-abcd1234.jsonl', path.join(gemini, 'tmp', geminiProjectHash(project), 'chats', 'session-2026-11-30T08-00-abcd1234.jsonl'), project, '2026-11-30T08:01:00Z');
   placeFixture('gemini/session-2025-10-01T12-00-ef567890.json', path.join(gemini, 'tmp', geminiProjectHash(project), 'chats', 'session-2025-10-01T12-00-ef567890.json'), project, '2025-10-01T12:05:00Z');
 
   // Pi

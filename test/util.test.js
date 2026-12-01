@@ -16,6 +16,12 @@ test('truncate never exceeds the limit and keeps head and tail', () => {
     assert.ok(t.length <= max, `max ${max} gave ${t.length}`);
   }
   assert.match(truncate(s, 200, { tail: 10 }), /chars omitted.*TAIL$/);
+  for (let max = 20; max < 80; max++) {
+    for (const tail of [0, Math.floor(max / 2), max, max * 2]) {
+      const t = truncate('y'.repeat(2000), max, { tail });
+      assert.ok(t.length <= max, `max ${max} tail ${tail} gave ${t.length}`);
+    }
+  }
   assert.equal(truncate('short', 100), 'short');
 });
 
@@ -73,4 +79,29 @@ test('launch plan: inline brief when it fits, pointer prompt otherwise', () => {
     assert.equal(shim.inline, false, '.cmd shims always get the one-line prompt');
     assert.equal(shim.isShim, true);
   }
+});
+
+test('home directory is not a project that contains everything below it', async () => {
+  const { projectMatcher } = await import('../src/util/paths.js');
+  const home = os.homedir();
+  const m = projectMatcher(home);
+  assert.equal(m.root, undefined);
+  assert.equal(m.matches(home), true);
+  assert.equal(m.matches(path.join(home, 'some', 'project')), false);
+  const p = projectMatcher(path.join(home, 'not-a-git-repo-ai-baton-test'));
+  assert.equal(p.matches(path.join(home, 'not-a-git-repo-ai-baton-test', 'sub')), true);
+});
+
+test('files touched are de-duplicated across slash styles and relative paths', async () => {
+  const { deriveFacts, toBrief } = await import('../src/index.js');
+  const cwd = 'C:\\p';
+  const s = { agent: 'opencode', id: 'x', cwd, startedAt: '', updatedAt: '', file: 'f', messages: [{ role: 'assistant', text: '', toolCalls: [
+    { name: 'edit', input: { filePath: 'C:\\p\\a.js' } },
+    { name: 'edit', input: { filePath: 'C:/p/a.js' } },
+    { name: 'apply_patch', input: { patchText: '*** Begin Patch\n*** Update File: a.js\n*** End Patch' } },
+  ] }] };
+  assert.deepEqual(deriveFacts(s).filesTouched, ['a.js']);
+  const b = toBrief(s, { maxTokens: NaN });
+  assert.ok(b.length <= 6000 * 4);
+  assert.match(b, /Continue from here\./);
 });

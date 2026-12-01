@@ -88,7 +88,10 @@ export function parseArgs(argv) {
       arg = arg.slice(0, arg.indexOf('='));
     }
     const value = () => {
-      if (inline !== undefined) return inline;
+      if (inline !== undefined) {
+        if (!inline) throw new UsageError(`Option ${arg} needs a value`);
+        return inline;
+      }
       const v = argv[++i];
       if (v === undefined || (v.startsWith('-') && v.length > 1)) throw new UsageError(`Option ${arg} needs a value`);
       return v;
@@ -151,6 +154,13 @@ export function parseArgs(argv) {
   if (positional.length) a.command = positional.shift();
   if (positional.length) a.session = positional.shift();
   if (positional.length) throw new UsageError(`Unexpected argument "${positional[0]}"`);
+  if ((a.command === 'list' || a.command === 'ls') && a.session) {
+    // `ai-baton list codex` = `ai-baton list --agent codex`
+    const v = a.session.toLowerCase();
+    if (!AGENT_NAMES.includes(/** @type {AgentName} */ (v))) throw new UsageError(`Unknown agent "${a.session}". Expected one of: ${AGENT_NAMES.join(', ')}`);
+    a.from = /** @type {AgentName} */ (v);
+    a.session = undefined;
+  }
   return a;
 }
 
@@ -264,7 +274,7 @@ async function cmdList(args, out, err, env) {
  */
 async function pickSession(args, env, exclude, err) {
   if (args.session) {
-    const isPath = /[\\/]/.test(args.session) || /\.(jsonl?|db)(#.*)?$/.test(args.session);
+    const isPath = /[\\/]/.test(args.session) || /\.(jsonl?|jsonl\.zst|db)(#.*)?$/.test(args.session);
     if (isPath) return readSession(path.resolve(args.cwd, args.session), { env, agent: args.from });
     const ref = await findSession(args.session, { cwd: args.cwd, all: args.all, agent: args.from, env });
     if (!ref) throw new Error(`No session found with id "${args.session}".`);

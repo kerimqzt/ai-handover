@@ -130,6 +130,7 @@ function cleanUser(text) {
  * @property {unknown} [output]
  * @property {boolean} [isError]
  * @property {boolean} [fromItem]  produced by an item_completed event
+ * @property {number} [turn]       index of the turn (counted by turn_context records)
  */
 
 /**
@@ -143,6 +144,7 @@ export async function parseCodexFile(file, options) {
   /** @type {Item[]} */
   const items = [];
   let sawMeta = false;
+  let turn = 0;
 
   for await (const { value: r, line } of readJsonl(file)) {
     const ts = toIso(r.timestamp);
@@ -168,12 +170,17 @@ export async function parseCodexFile(file, options) {
       session.startedAt = toIso(p.timestamp) || ts || '';
       if (p.git && typeof p.git.branch === 'string') session.gitBranch = p.git.branch;
     } else if (type === 'turn_context') {
+      turn++;
       if (typeof p.model === 'string' && p.model) session.model = p.model;
       if (!session.cwd && typeof p.cwd === 'string') session.cwd = p.cwd;
     } else if (type === 'response_item') {
+      const before = items.length;
       handleResponseItem(p, ts, items, o);
+      for (let k = before; k < items.length; k++) items[k].turn = turn;
     } else if (type === 'event_msg') {
+      const before = items.length;
       handleEvent(p, ts, items, o);
+      for (let k = before; k < items.length; k++) items[k].turn = turn;
     } else if (type === 'compacted') {
       const msg = typeof p.message === 'string' ? p.message.trim() : '';
       items.push({ kind: 'system', text: msg ? `Summary of the earlier conversation:\n${msg}` : 'The earlier conversation was compacted.', ts });
@@ -181,9 +188,14 @@ export async function parseCodexFile(file, options) {
     if (ts) session.updatedAt = ts;
   }
 
-  const evUser = items.some((i) => i.kind === 'user' && i.src === 'event');
-  const evAssistant = items.some((i) => i.kind === 'assistant' && i.src === 'event');
-  const itemTools = items.some((i) => i.kind === 'call' && i.fromItem);
+  // User/assistant text is recorded twice (response items and events) in
+  // most versions. Per turn, prefer the event copy when there is one; this
+  // also works for rollouts resumed by a different Codex version.
+  const turnsWith = (/** @type {(i: Item) => boolean} */ pred) => new Set(items.filter(pred).map((i) => i.turn));
+  const evUser = turnsWith((i) => i.kind === 'user' && i.src === 'event');
+  const evAssistant = turnsWith((i) => i.kind === 'assistant' && i.src === 'event');
+  const itemTools = turnsWith((i) => i.kind === 'call' && !!i.fromItem);
+  let lastUserRaw = '';
 
   /** @type {Message[]} */
   const messages = [];
@@ -191,12 +203,13 @@ export async function parseCodexFile(file, options) {
   const calls = new Map();
   for (const it of items) {
     if (it.kind === 'user') {
-      if ((evUser ? 'event' : 'response') !== it.src || !it.text) continue;
+      if ((evUser.has(it.turn) ? 'event' : 'response') !== it.src || !it.text) continue;
       const prev = messages[messages.length - 1];
-      if (prev && prev.role === 'user' && prev.text === it.text) continue;
+      if (prev && prev.role === 'user' && lastUserRaw === it.text) continue;
+      lastUserRaw = it.text;
       messages.push({ role: 'user', text: capText(it.text, o), timestamp: it.ts });
     } else if (it.kind === 'assistant') {
-      if ((evAssistant ? 'event' : 'response') !== it.src || !it.text) continue;
+      if ((evAssistant.has(it.turn) ? 'event' : 'response') !== it.src || !it.text) continue;
       messages.push({ role: 'assistant', text: capText(it.text, o), timestamp: it.ts });
     } else if (it.kind === 'system') {
       messages.push({ role: 'system', text: capText(it.text || '', { maxText: 4000 }), timestamp: it.ts });
@@ -204,7 +217,7 @@ export async function parseCodexFile(file, options) {
       // Newer Codex versions run tools through a code-mode `exec` tool and
       // report the real commands/patches as item_completed events; prefer
       // those and drop the wrapper calls to avoid duplicates.
-      if (itemTools && !it.fromItem && (it.call.name === 'exec' || filesFromToolCall(it.call).length || commandFromToolCall(it.call))) continue;
+      if (itemTools.has(it.turn) && !it.fromItem && (it.call.name === 'exec' || filesFromToolCall(it.call).length || commandFromToolCall(it.call))) continue;
       const holder = currentAssistant(messages, it.ts);
       (holder.toolCalls = holder.toolCalls || []).push(it.call);
       if (it.callId) calls.set(it.callId, it.call);
@@ -269,8 +282,21 @@ function handleResponseItem(p, ts, items, o) {
     case 'function_call_output':
     case 'custom_tool_call_output':
     case 'local_shell_call_output': {
-      const out = p.output;
-      const isError = out && typeof out === 'object' && !Array.isArray(out) && out.success === false;
+      let out = p.output;
+      let isError = out && typeof out === 'object' && !Array.isArray(out) && out.success === false;
+      // Older shell outputs are JSON strings: {"output": "...", "metadata": {"exit_code": 1}}
+      if (typeof out === 'string' && out.startsWith('{"output"')) {
+        try {
+          const j = JSON.parse(out);
+          if (j && typeof j.output === 'string') {
+            out = j.output;
+            const code = j.metadata && j.metadata.exit_code;
+            if (typeof code === 'number' && code !== 0) isError = true;
+          }
+        } catch {
+          /* keep the raw string */
+        }
+      }
       items.push({ kind: 'output', callId: p.call_id, output: out && typeof out === 'object' && !Array.isArray(out) && 'content' in out ? out.content : out, isError, ts });
       break;
     }

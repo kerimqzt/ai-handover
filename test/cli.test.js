@@ -43,6 +43,8 @@ test('list --json shows this project\'s sessions from every agent', () => {
   for (const a of ['claude', 'codex', 'gemini', 'opencode', 'pi']) assert.ok(agents.has(a), `missing ${a}`);
   assert.ok(!rows.some((x) => x.id.startsWith('99999999')), 'session of another directory is excluded');
   assert.ok(!rows.some((x) => x.id === '0196ee00-0000-7000-8000-000000000003'), 'session without cwd is excluded');
+  const ids = rows.map((x) => `${x.agent}:${x.id}`);
+  assert.equal(new Set(ids).size, ids.length, 'no duplicate sessions');
   const sorted = [...rows].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   assert.deepEqual(rows.map((x) => x.id), sorted.map((x) => x.id), 'newest first');
   assert.equal(rows[0].agent, 'claude');
@@ -56,6 +58,9 @@ test('list --all includes other directories; --agent filters', () => {
   assert.ok(all.some((x) => x.id.startsWith('99999999')));
   const pi = JSON.parse(run(['list', '--agent', 'pi', '--json']).stdout);
   assert.deepEqual(pi.map((x) => x.agent), ['pi']);
+  const piPositional = JSON.parse(run(['list', 'pi', '--json']).stdout);
+  assert.deepEqual(piPositional.map((x) => x.agent), ['pi']);
+  assert.equal(run(['list', 'nobody']).code, 2);
 });
 
 test('list table output', () => {
@@ -88,6 +93,8 @@ test('brief picks the latest session and honours --from / ids / -o', () => {
   assert.equal(opencodeId.code, 0, opencodeId.stderr);
   assert.match(opencodeId.stdout, /Add pagination to \/users/, 'ses_ prefix is optional');
 
+  const geminiShort = run(['brief', 'abcd1234']);
+  assert.equal(geminiShort.code, 0, geminiShort.stderr);
   const geminiFull = run(['brief', 'abcd1234-0000-4000-8000-000000000001']);
   assert.equal(geminiFull.code, 0, geminiFull.stderr);
   assert.match(geminiFull.stdout, /Slugify unit tests/);
@@ -158,6 +165,7 @@ test('errors and exit codes', () => {
   assert.equal(run(['frobnicate']).code, 2);
   assert.equal(run(['brief', '--from', 'nobody']).code, 2);
   assert.equal(run(['brief', '--max-tokens', 'abc']).code, 2);
+  assert.equal(run(['brief', '--output=']).code, 2);
   const empty = path.join(fake.root, 'work', 'empty');
   fs.mkdirSync(empty, { recursive: true });
   const none = run(['brief'], { cwd: empty });

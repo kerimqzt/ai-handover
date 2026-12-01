@@ -123,6 +123,9 @@ describe('Codex CLI parser', () => {
     assert.equal(s.gitBranch, 'develop');
     const d = deriveFacts(s);
     assert.deepEqual(d.commandsRun, ['grep -n verbose src/cli.js']);
+    const grep = s.messages.flatMap((m) => m.toolCalls || []).find((c) => c.name === 'shell');
+    assert.equal(grep?.isError, true, 'exit_code from the JSON-encoded output');
+    assert.equal(grep?.output, undefined, 'empty output after decoding');
     assert.deepEqual(d.filesTouched, ['src/cli.js', 'docs/flags.md']);
   });
 

@@ -297,7 +297,7 @@ function readV2Messages(db, id, o, session) {
       }
     } else if (row.type === 'shell' && typeof d.command === 'string') {
       const tc = makeToolCall('shell', { command: d.command }, o);
-      setToolOutput(tc, d.output?.output, o, typeof d.exit === 'number' && d.exit !== 0);
+      setToolOutput(tc, d.output && typeof d.output === 'object' ? d.output.output : d.output, o, typeof d.exit === 'number' && d.exit !== 0);
       out.push({ role: 'user', text: `! ${d.command}`, timestamp: ts, toolCalls: [tc] });
     } else if (row.type === 'compaction' && typeof d.summary === 'string' && d.summary.trim()) {
       out.push({ role: 'system', text: capText(`Summary of the earlier conversation:\n${d.summary}`, o), timestamp: ts });
@@ -374,7 +374,12 @@ async function readLegacySession(file, options) {
   rows.sort((a, b) => (a.info.time?.created ?? 0) - (b.info.time?.created ?? 0) || String(a.info.id).localeCompare(String(b.info.id)));
   session.messages = convertV1(rows, o, session);
   const todo = await readJsonFile(path.join(storage, 'todo', `${info.id}.json`));
-  if (Array.isArray(todo)) session.todos = todo.map((t) => ({ text: String(t.content ?? ''), status: normStatus(t.status) })).filter((t) => t.text);
+  if (Array.isArray(todo)) {
+    session.todos = todo
+      .filter((t) => t && typeof t === 'object')
+      .map((t) => ({ text: String(t.content ?? ''), status: normStatus(t.status) }))
+      .filter((t) => t.text);
+  }
   const st = await statSafe(file);
   return finalizeSession(session, { mtime: st?.mtime });
 }

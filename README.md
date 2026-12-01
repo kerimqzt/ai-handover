@@ -16,7 +16,7 @@ That's it: the most recent session for the current directory (from any other age
 ```sh
 npx ai-baton <target>            # write a brief and start <target> with it
 npx ai-baton brief               # print the brief for the latest session (Markdown)
-npx ai-baton list                # sessions for this directory, newest first
+npx ai-baton list [agent]        # sessions for this directory, newest first
 ```
 
 `<target>` is one of `claude`, `codex`, `gemini`, `opencode`, `pi`.
@@ -66,7 +66,7 @@ Exit codes: `0` success, `1` error (for example no session found), `2` invalid u
 
 ### Which session is picked?
 
-- A session belongs to the current project when it was started in the current directory, or anywhere inside the same git work tree.
+- A session belongs to the current project when it was started in the current directory, or anywhere inside the same git work tree. In your home directory (or a filesystem root) only sessions started exactly there count.
 - Without a session id, the newest session wins. For `ai-baton <target>`, sessions of the target agent itself are skipped (handing Codex its own session makes little sense; use `codex resume` for that) unless you pass `--from <target>`.
 - Sessions with no user prompt are skipped.
 

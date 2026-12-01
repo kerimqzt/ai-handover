@@ -55,7 +55,16 @@ export async function listSessions(opts = {}) {
       }
     }),
   );
-  return results.flat().sort((x, y) => (y.updatedAt || '').localeCompare(x.updatedAt || ''));
+  // The same session can be found twice (e.g. Gemini CLI copies legacy hash
+  // folders to slug folders); keep the newest copy, preferring one with a cwd.
+  /** @type {Map<string, SessionRef>} */
+  const unique = new Map();
+  for (const ref of results.flat()) {
+    const key = `${ref.agent}\u0000${ref.id}`;
+    const prev = unique.get(key);
+    if (!prev || (ref.updatedAt || '') > (prev.updatedAt || '') || ((ref.updatedAt || '') === (prev.updatedAt || '') && !prev.cwd && ref.cwd)) unique.set(key, ref);
+  }
+  return [...unique.values()].sort((x, y) => (y.updatedAt || '').localeCompare(x.updatedAt || ''));
 }
 
 /**
@@ -97,7 +106,7 @@ export async function readSession(fileOrId, opts = {}) {
   }
   const s = String(fileOrId || '');
   if (!s) throw new Error('readSession: expected a session ref, file path or id');
-  const looksLikePath = /[\\/]/.test(s) || /\.(jsonl?|db)(#.*)?$/.test(s);
+  const looksLikePath = /[\\/]/.test(s) || /\.(jsonl?|jsonl\.zst|db)(#.*)?$/.test(s);
   if (looksLikePath) {
     const plain = s.replace(/#[^\\/]*$/, '');
     if (!fs.existsSync(plain)) throw new Error(`File not found: ${plain}`);

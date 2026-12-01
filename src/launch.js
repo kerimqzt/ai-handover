@@ -74,7 +74,9 @@ export function pointerPrompt(briefPath) {
 export function planLaunch(target, p) {
   const t = TARGETS[target];
   const isShim = process.platform === 'win32' && !!p.binPath && /\.(cmd|bat)$/i.test(p.binPath);
-  const inline = !isShim && p.brief.length <= MAX_INLINE_PROMPT;
+  // Linux limits a single argument to 128 KiB (bytes, not characters).
+  const size = process.platform === 'win32' ? p.brief.length : Buffer.byteLength(p.brief, 'utf8');
+  const inline = !isShim && size <= MAX_INLINE_PROMPT;
   const prompt = inline ? p.brief : pointerPrompt(p.briefRelPath);
   const args = t.args(prompt);
   // What we tell the user to run themselves (always the short form).

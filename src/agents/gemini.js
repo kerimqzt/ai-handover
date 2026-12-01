@@ -174,7 +174,8 @@ export async function loadConversation(file) {
   let msgs = new Map();
   for await (const { value: r } of readJsonl(file)) {
     if (r.$rewindTo !== undefined) {
-      const id = String(r.$rewindTo);
+      if (typeof r.$rewindTo !== 'string') continue;
+      const id = r.$rewindTo;
       if (!msgs.has(id)) msgs = new Map();
       else {
         const next = new Map();
