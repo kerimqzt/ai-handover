@@ -102,41 +102,59 @@ export function toBrief(session, opts = {}) {
 
   const fixed = [header, filesSec, cmdsSec, todosSec, continueSec].filter(Boolean);
   const fixedLen = fixed.join('\n\n').length + 200;
-  let remaining = Math.max(800, budget - fixedLen);
 
-  // ---- goal sections --------------------------------------------------------
-  const goalCap = Math.floor(remaining * 0.22);
-  const latestCap = Math.floor(remaining * 0.16);
-  const goalSec = firstUser >= 0 ? section('Original goal', quote(truncate(msgs[firstUser].text, goalCap, { tail: Math.floor(goalCap / 4) }))) : section('Original goal', '_No user prompt was recorded in this session._');
-  const latestSec =
-    lastUser > firstUser ? section('Latest user request', quote(truncate(msgs[lastUser].text, latestCap, { tail: Math.floor(latestCap / 3) }))) : '';
-  remaining -= goalSec.length + latestSec.length;
-
-  // ---- where it stopped -------------------------------------------------------
-  const stopCap = Math.floor(remaining * 0.55);
-  const stopSec = section('Where it stopped', whereItStopped(msgs, tailIdx, lastUser, stopCap));
-  remaining -= stopSec.length;
-
-  // ---- progress (the condensed middle) ---------------------------------------
+  // Condensed middle of the session: one line per step.
   const middle = [];
-  for (let i = 0; i < msgs.length; i++) {
+  for (let i = Math.max(0, firstUser); i < msgs.length; i++) {
     if (i === firstUser || i === lastUser || i >= tailStart) continue;
-    if (i < firstUser) continue;
     const line = timelineLine(msgs[i]);
     if (line) middle.push(line);
   }
-  const progressSec = middle.length ? section('Progress so far', fitLines(middle, Math.max(200, remaining - 40))) : '';
 
-  const parts = [header, goalSec, latestSec, progressSec, stopSec, filesSec, cmdsSec, todosSec, continueSec].filter(Boolean);
-  let out = parts.join('\n\n') + '\n';
-  if (out.length > budget) {
-    // Last resort: shrink the variable sections proportionally.
-    const over = out.length - budget;
-    const shrunk = progressSec ? section('Progress so far', fitLines(middle, Math.max(0, progressSec.length - over - 80))) : '';
-    out = [header, goalSec, latestSec, shrunk, stopSec, filesSec, cmdsSec, todosSec, continueSec].filter(Boolean).join('\n\n') + '\n';
-    if (out.length > budget) out = truncate(out, budget - 40) + '\n\nContinue from here.\n';
+  /**
+   * Build the brief with the variable sections scaled by `scale`.
+   * @param {number} scale
+   */
+  const build = (scale) => {
+    let remaining = Math.max(400, budget - fixedLen) * scale;
+    const goalCap = Math.floor(remaining * 0.22);
+    const latestCap = Math.floor(remaining * 0.16);
+    const goalSec =
+      firstUser >= 0
+        ? section('Original goal', quoteFit(msgs[firstUser].text, goalCap, 4))
+        : section('Original goal', '_No user prompt was recorded in this session._');
+    const latestSec = lastUser > firstUser ? section('Latest user request', quoteFit(msgs[lastUser].text, latestCap, 3)) : '';
+    remaining -= goalSec.length + latestSec.length;
+    const stopSec = section('Where it stopped', whereItStopped(msgs, tailIdx, lastUser, Math.max(200, Math.floor(remaining * 0.55))));
+    remaining -= stopSec.length;
+    const progressSec = middle.length ? section('Progress so far', fitLines(middle, Math.max(120, remaining - 40))) : '';
+    return [header, goalSec, latestSec, progressSec, stopSec, filesSec, cmdsSec, todosSec, continueSec].filter(Boolean).join('\n\n') + '\n';
+  };
+
+  let out = '';
+  for (const scale of [1, 0.75, 0.5, 0.3, 0.15, 0.05]) {
+    out = build(scale);
+    if (out.length <= budget) return out;
   }
-  return out;
+  // Only reachable with tiny budgets and huge fixed sections.
+  return truncate(out, budget - 40) + '\n\nContinue from here.\n';
+}
+
+/**
+ * Truncate and blockquote a text so that the quoted result stays close to
+ * `cap` characters (the "> " prefixes count too).
+ * @param {string} text
+ * @param {number} cap
+ * @param {number} tailDiv  share of the cap kept from the end (cap / tailDiv)
+ */
+function quoteFit(text, cap, tailDiv) {
+  let c = Math.max(40, cap);
+  let q = quote(truncate(text, c, { tail: Math.floor(c / tailDiv) }));
+  for (let i = 0; i < 4 && q.length > cap && c > 40; i++) {
+    c = Math.max(40, Math.floor((c * cap) / q.length) - 10);
+    q = quote(truncate(text, c, { tail: Math.floor(c / tailDiv) }));
+  }
+  return q;
 }
 
 /**
@@ -278,7 +296,7 @@ function whereItStopped(msgs, tailIdx, lastUser, cap) {
     const label = k === tailIdx.length - 1 ? 'Last agent message' : 'Earlier agent message';
     const ts = m.timestamp ? ` (${fmtTime(m.timestamp)})` : '';
     const tools = toolSummary(m.toolCalls || []);
-    blocks.push(`**${label}${ts}:**\n\n${quote(truncate(m.text, Math.floor(textCap * share), { tail: Math.floor((textCap * share) / 3) }))}${tools ? `\n\n_Tools: ${tools}_` : ''}`);
+    blocks.push(`**${label}${ts}:**\n\n${quoteFit(m.text, Math.floor(textCap * share), 3)}${tools ? `\n\n_Tools: ${tools}_` : ''}`);
   });
   if (!tailIdx.length && lastUser >= 0 && last.role !== 'user') blocks.push('The agent had not written a text reply after the latest user request.');
 

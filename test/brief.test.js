@@ -98,3 +98,13 @@ test('truncated code fences are closed inside quotes', () => {
   const fences = b.split('\n').filter((l) => /^>?\s*```/.test(l)).length;
   assert.equal(fences % 2, 0);
 });
+
+test('budget holds for texts made of many short lines', () => {
+  const lines = Array.from({ length: 8000 }, (_, i) => String(i % 10)).join('\n');
+  const s = { agent: 'gemini', id: 'l', cwd: '/x', startedAt: '', updatedAt: '', file: 'f', messages: [{ role: 'user', text: lines }, { role: 'assistant', text: lines }, { role: 'user', text: lines }, { role: 'assistant', text: lines }] };
+  for (const maxTokens of [500, 2000, 6000]) {
+    const b = toBrief(s, { maxTokens });
+    assert.ok(b.length <= maxTokens * 4, `${b.length} > ${maxTokens * 4}`);
+    assert.match(b, /## Continue from here/);
+  }
+});
