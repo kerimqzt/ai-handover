@@ -32,7 +32,13 @@ export const MAX_INLINE_PROMPT = process.platform === 'win32' ? 8000 : 100000;
 export function findOnPath(bin, env = process.env) {
   const pathVar = env.PATH || env.Path || env.path || '';
   const dirs = pathVar.split(path.delimiter).filter(Boolean);
-  const exts = process.platform === 'win32' ? (env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean) : [''];
+  // Only extensions we know how to start (PATHEXT may also list .JS, .VBS, ...).
+  const exts =
+    process.platform === 'win32'
+      ? (env.PATHEXT || '.COM;.EXE;.BAT;.CMD')
+          .split(';')
+          .filter((e) => /^\.(com|exe|bat|cmd)$/i.test(e))
+      : [''];
   for (const dir of dirs) {
     for (const ext of exts) {
       const candidate = path.join(dir.replace(/^"(.*)"$/, '$1'), bin + ext.toLowerCase());

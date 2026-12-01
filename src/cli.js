@@ -276,8 +276,12 @@ async function pickSession(args, env, exclude, err) {
   if (err) for (const n of notices) err.write(`note: ${n}\n`);
   // Skip sessions that turn out to have no messages (e.g. opened and closed).
   for (const ref of refs.slice(0, 10)) {
-    const s = await readSession(ref, { env });
-    if (s.messages.some((m) => m.role === 'user')) return s;
+    try {
+      const s = await readSession(ref, { env });
+      if (s.messages.some((m) => m.role === 'user')) return s;
+    } catch (e) {
+      if (err) err.write(`note: skipped unreadable ${LABEL[ref.agent]} session ${shortId(ref.id)}: ${/** @type {Error} */ (e).message}\n`);
+    }
   }
   const scope = args.all ? 'on this machine' : `for ${args.cwd}`;
   const agentNote = args.from ? ` from ${LABEL[args.from]}` : exclude ? ` from agents other than ${LABEL[exclude]}` : '';

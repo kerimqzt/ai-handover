@@ -19,14 +19,14 @@ export function truncate(s, max, opts = {}) {
   s = String(s);
   if (max <= 0) return '';
   if (s.length <= max) return s;
-  const omitted = (n) => ` […${n} chars omitted…] `;
+  const omitted = (/** @type {number} */ n) => ` […${n} chars omitted…] `;
   const tail = Math.min(opts.tail || 0, Math.floor(max / 2));
-  // Reserve room for the marker; never return more than `max` characters.
-  let marker = omitted(s.length - max);
-  const room = max - marker.length;
+  // Reserve room for the longest possible marker so the result never
+  // exceeds `max` characters.
+  const room = max - omitted(s.length).length;
   if (room <= 8) return s.slice(0, max);
   const headLen = room - tail;
-  marker = omitted(s.length - headLen - tail);
+  const marker = omitted(s.length - headLen - tail);
   return s.slice(0, headLen).trimEnd() + marker + (tail ? s.slice(s.length - tail).trimStart() : '');
 }
 

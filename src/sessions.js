@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parsers } from './agents/index.js';
 import { AGENT_NAMES } from './schema.js';
 import { projectMatcher } from './util/paths.js';
-import { readFirstJsonLine } from './util/jsonl.js';
+import { readFirstJsonLine, readJsonFile } from './util/jsonl.js';
 import { debug } from './util/debug.js';
 
 /** @typedef {import('./schema.js').AgentName} AgentName */
@@ -72,6 +72,11 @@ export async function detectAgent(file) {
     if (typeof head.projectHash === 'string') return 'gemini';
     if (typeof head.sessionId === 'string' || 'parentUuid' in head || head.type === 'summary' || head.type === 'file-history-snapshot') return 'claude';
     if (typeof head.id === 'string' && head.id.startsWith('ses_')) return 'opencode';
+  } else if (/\.json$/i.test(file)) {
+    // Pretty-printed single JSON documents (older Gemini CLI, OpenCode storage).
+    const doc = await readJsonFile(file);
+    if (doc && typeof doc.projectHash === 'string') return 'gemini';
+    if (doc && typeof doc.id === 'string' && doc.id.startsWith('ses_')) return 'opencode';
   }
   for (const a of AGENT_NAMES) {
     const own = parsers[a].ownsFile;
@@ -112,12 +117,14 @@ export async function readSession(fileOrId, opts = {}) {
  * @returns {Promise<SessionRef|null>}
  */
 export async function findSession(id, opts = {}) {
-  const needle = id.toLowerCase();
+  const needle = id.toLowerCase().replace(/^ses_/, '');
+  // OpenCode ids carry a "ses_" prefix that `list` does not show.
+  const key = (/** @type {SessionRef} */ r) => r.id.toLowerCase().replace(/^ses_/, '');
   for (const all of opts.all ? [true] : [false, true]) {
     const refs = await listSessions({ ...opts, all });
-    const exact = refs.find((r) => r.id.toLowerCase() === needle);
+    const exact = refs.find((r) => key(r) === needle);
     if (exact) return exact;
-    const pref = refs.filter((r) => r.id.toLowerCase().startsWith(needle));
+    const pref = refs.filter((r) => key(r).startsWith(needle));
     if (pref.length === 1) return pref[0];
     if (pref.length > 1) throw new Error(`Session id "${id}" is ambiguous (${pref.length} matches); use more characters.`);
   }

@@ -84,6 +84,14 @@ test('brief picks the latest session and honours --from / ids / -o', () => {
   assert.equal(byId.code, 0, byId.stderr);
   assert.match(byId.stdout, /Add a --verbose flag to the CLI/);
 
+  const opencodeId = run(['brief', 'legacy0001']);
+  assert.equal(opencodeId.code, 0, opencodeId.stderr);
+  assert.match(opencodeId.stdout, /Add pagination to \/users/, 'ses_ prefix is optional');
+
+  const geminiFull = run(['brief', 'abcd1234-0000-4000-8000-000000000001']);
+  assert.equal(geminiFull.code, 0, geminiFull.stderr);
+  assert.match(geminiFull.stdout, /Slugify unit tests/);
+
   const out = run(['brief', '--from', 'gemini', '-o', 'handoff.md', '--max-tokens', '1000']);
   assert.equal(out.code, 0, out.stderr);
   const text = fs.readFileSync(path.join(fake.project, 'handoff.md'), 'utf8');

@@ -99,8 +99,12 @@ const gemini = {
         const file = path.join(chats, f.name);
         const st = await statSafe(file);
         if (!st || st.size === 0) continue;
+        // JSONL files start with a metadata line holding the full session id.
+        const head = f.name.endsWith('.jsonl') ? await readFirstJsonLine(file) : null;
+        const id = head && typeof head.sessionId === 'string' ? head.sessionId : sessionIdFromName(f.name);
         /** @type {SessionRef} */
-        const ref = { agent: 'gemini', id: sessionIdFromName(f.name), file, updatedAt: st.mtime.toISOString() };
+        const ref = { agent: 'gemini', id, file, updatedAt: st.mtime.toISOString() };
+        if (head && head.startTime) ref.startedAt = toIso(head.startTime);
         if (projectPath) ref.cwd = projectPath;
         refs.push(ref);
       }

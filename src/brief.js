@@ -67,11 +67,13 @@ export function toBrief(session, opts = {}) {
     `- Messages: ${msgs.length} (${userIdx.length} from the user)`,
   ].join('\n');
 
+  // Small budgets get shorter fixed lists so the narrative still fits.
+  const small = budget < 12000;
   const filesSec = facts.filesTouched.length
-    ? section('Files touched', listLines(facts.filesTouched.map((f) => `\`${f}\``), 40, 'more files'))
+    ? section('Files touched', listLines(facts.filesTouched.map((f) => `\`${f}\``), small ? 15 : 40, 'more files'))
     : '';
   const cmdsSec = facts.commandsRun.length
-    ? section('Commands run', tailList(facts.commandsRun.map((c) => `\`${oneLine(c, 160).replace(/`/g, "'")}\``), 15, 'earlier commands'))
+    ? section('Commands run', tailList(facts.commandsRun.map((c) => `\`${oneLine(c, small ? 100 : 160).replace(/`/g, "'")}\``), small ? 8 : 15, 'earlier commands'))
     : '';
   const todos = facts.todos || [];
   const todosSec = todos.length
@@ -79,7 +81,7 @@ export function toBrief(session, opts = {}) {
         todos.some((t) => t.status !== 'completed' && t.status !== 'cancelled') ? 'Open TODOs' : 'TODOs (all done)',
         listLines(
           todos.map((t) => `[${t.status === 'completed' ? 'x' : ' '}] ${oneLine(t.text, 200)}${t.status === 'in_progress' ? ' _(in progress)_' : t.status === 'cancelled' ? ' _(cancelled)_' : ''}`),
-          30,
+          small ? 15 : 30,
           'more items',
         ),
       )
