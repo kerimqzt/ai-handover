@@ -18,12 +18,12 @@ export const EXIT = { OK: 0, ERROR: 1, USAGE: 2 };
 
 class UsageError extends Error {}
 
-const HELP = `ai-baton - hand a coding-agent session over to another agent
+const HELP = `ai-handover - hand a coding-agent session over to another agent
 
 Usage:
-  ai-baton <target> [session] [options]   Write a brief and start <target> with it
-  ai-baton brief [session] [options]      Print a handoff brief (Markdown)
-  ai-baton list [options]                 List sessions for this directory
+  ai-handover <target> [session] [options]   Write a brief and start <target> with it
+  ai-handover brief [session] [options]      Print a handoff brief (Markdown)
+  ai-handover list [options]                 List sessions for this directory
 
 Targets / agents: ${AGENT_NAMES.join(', ')}
 
@@ -47,12 +47,12 @@ Options:
   -v, --version         Show the version
 
 Examples:
-  npx ai-baton codex              # continue the latest session here in Codex
-  npx ai-baton claude --from gemini
-  npx ai-baton list --all
-  npx ai-baton brief -o handoff.md
+  npx ai-handover codex              # continue the latest session here in Codex
+  npx ai-handover claude --from gemini
+  npx ai-handover list --all
+  npx ai-handover brief -o handoff.md
 
-Everything stays on your machine: ai-baton only reads local session files.
+Everything stays on your machine: ai-handover only reads local session files.
 `;
 
 /**
@@ -155,7 +155,7 @@ export function parseArgs(argv) {
   if (positional.length) a.session = positional.shift();
   if (positional.length) throw new UsageError(`Unexpected argument "${positional[0]}"`);
   if ((a.command === 'list' || a.command === 'ls') && a.session) {
-    // `ai-baton list codex` = `ai-baton list --agent codex`
+    // `ai-handover list codex` = `ai-handover list --agent codex`
     const v = a.session.toLowerCase();
     if (!AGENT_NAMES.includes(/** @type {AgentName} */ (v))) throw new UsageError(`Unknown agent "${a.session}". Expected one of: ${AGENT_NAMES.join(', ')}`);
     a.from = /** @type {AgentName} */ (v);
@@ -189,7 +189,7 @@ export async function main(argv, io = {}) {
     args = parseArgs(argv);
   } catch (e) {
     if (e instanceof UsageError) {
-      err.write(`ai-baton: ${e.message}\nRun "ai-baton --help" for usage.\n`);
+      err.write(`ai-handover: ${e.message}\nRun "ai-handover --help" for usage.\n`);
       return EXIT.USAGE;
     }
     throw e;
@@ -204,7 +204,7 @@ export async function main(argv, io = {}) {
     return EXIT.OK;
   }
   if (!fs.existsSync(args.cwd)) {
-    err.write(`ai-baton: directory not found: ${args.cwd}\n`);
+    err.write(`ai-handover: directory not found: ${args.cwd}\n`);
     return EXIT.USAGE;
   }
   try {
@@ -215,10 +215,10 @@ export async function main(argv, io = {}) {
       return EXIT.OK;
     }
     if (AGENT_NAMES.includes(/** @type {AgentName} */ (args.command))) return await cmdHandoff(/** @type {AgentName} */ (args.command), args, out, err, env);
-    err.write(`ai-baton: unknown command "${args.command}". Expected list, brief or one of: ${AGENT_NAMES.join(', ')}\n`);
+    err.write(`ai-handover: unknown command "${args.command}". Expected list, brief or one of: ${AGENT_NAMES.join(', ')}\n`);
     return EXIT.USAGE;
   } catch (e) {
-    err.write(`ai-baton: ${/** @type {Error} */ (e).message}\n`);
+    err.write(`ai-handover: ${/** @type {Error} */ (e).message}\n`);
     if (args.debug && e instanceof Error && e.stack) err.write(`${e.stack}\n`);
     return EXIT.ERROR;
   }
@@ -251,7 +251,7 @@ async function cmdList(args, out, err, env) {
     return EXIT.OK;
   }
   if (!rows.length) {
-    out.write(args.all ? 'No sessions found.\n' : `No sessions found for ${args.cwd}.\nTry "ai-baton list --all" to see sessions from every directory.\n`);
+    out.write(args.all ? 'No sessions found.\n' : `No sessions found for ${args.cwd}.\nTry "ai-handover list --all" to see sessions from every directory.\n`);
     return EXIT.OK;
   }
   const cols = process.stdout.columns || 100;
@@ -295,7 +295,7 @@ async function pickSession(args, env, exclude, err) {
   }
   const scope = args.all ? 'on this machine' : `for ${args.cwd}`;
   const agentNote = args.from ? ` from ${LABEL[args.from]}` : exclude ? ` from agents other than ${LABEL[exclude]}` : '';
-  throw new Error(`No sessions found${agentNote} ${scope}.${args.all ? '' : ' Try --all, or run "ai-baton list --all".'}`);
+  throw new Error(`No sessions found${agentNote} ${scope}.${args.all ? '' : ' Try --all, or run "ai-handover list --all".'}`);
 }
 
 /**
@@ -332,7 +332,7 @@ async function cmdHandoff(target, args, out, err, env) {
   const session = await pickSession(args, env, target, err);
   const brief = toBrief(session, { maxTokens: args.maxTokens, target });
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-');
-  const file = args.output ? path.resolve(args.cwd, args.output) : path.join(args.cwd, '.ai-baton', `brief-${stamp}.md`);
+  const file = args.output ? path.resolve(args.cwd, args.output) : path.join(args.cwd, '.ai-handover', `brief-${stamp}.md`);
   writeFile(file, brief);
   const relative = path.relative(args.cwd, file);
   const rel = !relative || relative.startsWith('..') || path.isAbsolute(relative) ? file : relative;
@@ -373,12 +373,12 @@ function gitignoreHint(cwd, out) {
   let ignored = false;
   for (const f of [path.join(root, '.gitignore'), path.join(cwd, '.gitignore'), path.join(root, '.git', 'info', 'exclude')]) {
     try {
-      if (/^\/?\.ai-baton\/?\s*$/m.test(fs.readFileSync(f, 'utf8'))) ignored = true;
+      if (/^\/?\.ai-handover\/?\s*$/m.test(fs.readFileSync(f, 'utf8'))) ignored = true;
     } catch {
       /* missing */
     }
   }
-  if (!ignored) out.write('Tip: add ".ai-baton/" to your .gitignore so briefs are not committed.\n');
+  if (!ignored) out.write('Tip: add ".ai-handover/" to your .gitignore so briefs are not committed.\n');
 }
 
 /** @param {string} id */

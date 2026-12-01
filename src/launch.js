@@ -118,7 +118,7 @@ export function runInteractive(binPath, args, opts = {}) {
     process.on('SIGINT', ignore); // let the child handle Ctrl+C
     child.on('error', (err) => {
       process.off('SIGINT', ignore);
-      process.stderr.write(`ai-baton: could not start ${path.basename(binPath)}: ${err.message}\n`);
+      process.stderr.write(`ai-handover: could not start ${path.basename(binPath)}: ${err.message}\n`);
       resolve(1);
     });
     child.on('exit', (code, signal) => {

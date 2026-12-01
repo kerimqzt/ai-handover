@@ -42,7 +42,7 @@ test('apply_patch paths and shell argv unwrapping', () => {
 });
 
 test('detectAgent recognises copied session files by content', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-baton-detect-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-handover-detect-'));
   try {
     const cases = {
       'claude/session.jsonl': 'claude',
@@ -66,16 +66,16 @@ test('detectAgent recognises copied session files by content', async () => {
 });
 
 test('launch plan: inline brief when it fits, pointer prompt otherwise', () => {
-  const small = planLaunch('codex', { brief: '# brief\nshort', briefRelPath: '.ai-baton/brief-1.md', binPath: process.platform === 'win32' ? 'C:\\bin\\codex.exe' : '/usr/bin/codex' });
+  const small = planLaunch('codex', { brief: '# brief\nshort', briefRelPath: '.ai-handover/brief-1.md', binPath: process.platform === 'win32' ? 'C:\\bin\\codex.exe' : '/usr/bin/codex' });
   assert.equal(small.inline, true);
   assert.deepEqual(small.args, ['# brief\nshort']);
-  const big = planLaunch('gemini', { brief: 'x'.repeat(200000), briefRelPath: '.ai-baton\\brief-1.md', binPath: null });
+  const big = planLaunch('gemini', { brief: 'x'.repeat(200000), briefRelPath: '.ai-handover\\brief-1.md', binPath: null });
   assert.equal(big.inline, false);
-  assert.deepEqual(big.args, ['-i', pointerPrompt('.ai-baton/brief-1.md')]);
-  assert.match(big.display, /^gemini -i "Read the handoff brief in \.ai-baton\/brief-1\.md/);
-  assert.doesNotMatch(pointerPrompt('.ai-baton/we"ird%name.md'), /["%]/);
+  assert.deepEqual(big.args, ['-i', pointerPrompt('.ai-handover/brief-1.md')]);
+  assert.match(big.display, /^gemini -i "Read the handoff brief in \.ai-handover\/brief-1\.md/);
+  assert.doesNotMatch(pointerPrompt('.ai-handover/we"ird%name.md'), /["%]/);
   if (process.platform === 'win32') {
-    const shim = planLaunch('opencode', { brief: 'short', briefRelPath: '.ai-baton/b.md', binPath: 'C:\\npm\\opencode.cmd' });
+    const shim = planLaunch('opencode', { brief: 'short', briefRelPath: '.ai-handover/b.md', binPath: 'C:\\npm\\opencode.cmd' });
     assert.equal(shim.inline, false, '.cmd shims always get the one-line prompt');
     assert.equal(shim.isShim, true);
   }
@@ -88,8 +88,8 @@ test('home directory is not a project that contains everything below it', async 
   assert.equal(m.root, undefined);
   assert.equal(m.matches(home), true);
   assert.equal(m.matches(path.join(home, 'some', 'project')), false);
-  const p = projectMatcher(path.join(home, 'not-a-git-repo-ai-baton-test'));
-  assert.equal(p.matches(path.join(home, 'not-a-git-repo-ai-baton-test', 'sub')), true);
+  const p = projectMatcher(path.join(home, 'not-a-git-repo-ai-handover-test'));
+  assert.equal(p.matches(path.join(home, 'not-a-git-repo-ai-handover-test', 'sub')), true);
 });
 
 test('files touched are de-duplicated across slash styles and relative paths', async () => {

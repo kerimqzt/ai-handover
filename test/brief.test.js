@@ -64,7 +64,7 @@ test('brief is deterministic', () => {
 });
 
 test('brief for a real-shaped fixture session', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-baton-brief-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-handover-brief-'));
   try {
     const cwd = process.platform === 'win32' ? 'C:\\work\\demo-app' : '/work/demo-app';
     const s = await parseClaudeFile(fixtureFile('claude/session.jsonl', cwd, tmp));

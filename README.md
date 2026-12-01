@@ -1,22 +1,22 @@
-# ai-baton
+# ai-handover
 
-**Hit a usage limit mid-task? Pass the baton to another coding agent without losing context.**
+**Hit a usage limit mid-task? Hand it over to another coding agent without losing context.**
 
-`ai-baton` reads the session files that Claude Code, Codex CLI, Gemini CLI, OpenCode and Pi keep on your disk, turns the latest one into a compact handoff brief (goal, what was done, files touched, commands run, where it stopped), and starts the next agent with it.
+`ai-handover` reads the session files that Claude Code, Codex CLI, Gemini CLI, OpenCode and Pi keep on your disk, turns the latest one into a compact handoff brief (goal, what was done, files touched, commands run, where it stopped), and starts the next agent with it.
 No API keys, no network calls, no runtime dependencies.
 
 ```sh
-npx ai-baton codex
+npx ai-handover codex
 ```
 
-That's it: the most recent session for the current directory (from any other agent) becomes a brief in `.ai-baton/`, and Codex starts with it as its first prompt.
+That's it: the most recent session for the current directory (from any other agent) becomes a brief in `.ai-handover/`, and Codex starts with it as its first prompt.
 
 ## Usage
 
 ```sh
-npx ai-baton <target>            # write a brief and start <target> with it
-npx ai-baton brief               # print the brief for the latest session (Markdown)
-npx ai-baton list [agent]        # sessions for this directory, newest first
+npx ai-handover <target>            # write a brief and start <target> with it
+npx ai-handover brief               # print the brief for the latest session (Markdown)
+npx ai-handover list [agent]        # sessions for this directory, newest first
 ```
 
 `<target>` is one of `claude`, `codex`, `gemini`, `opencode`, `pi`.
@@ -25,27 +25,27 @@ npx ai-baton list [agent]        # sessions for this directory, newest first
 
 ```sh
 # Claude Code ran out of quota: continue in Codex
-npx ai-baton codex
+npx ai-handover codex
 
 # Continue a Gemini CLI session in Claude Code
-npx ai-baton claude --from gemini
+npx ai-handover claude --from gemini
 
 # Pick a specific session (id prefix from `list`)
-npx ai-baton list
-npx ai-baton opencode 3f2a9c1d
+npx ai-handover list
+npx ai-handover opencode 3f2a9c1d
 
 # Just write the brief somewhere, no agent launch
-npx ai-baton brief -o handoff.md
-npx ai-baton codex --no-launch      # writes the brief, prints the command to run
+npx ai-handover brief -o handoff.md
+npx ai-handover codex --no-launch      # writes the brief, prints the command to run
 
 # Smaller brief for a model with a small context
-npx ai-baton brief --max-tokens 2000
+npx ai-handover brief --max-tokens 2000
 
 # Every session on this machine, as JSON
-npx ai-baton list --all --json
+npx ai-handover list --all --json
 ```
 
-When the target CLI is not installed, ai-baton prints the exact command to run instead.
+When the target CLI is not installed, ai-handover prints the exact command to run instead.
 
 ### Options
 
@@ -67,7 +67,7 @@ Exit codes: `0` success, `1` error (for example no session found), `2` invalid u
 ### Which session is picked?
 
 - A session belongs to the current project when it was started in the current directory, or anywhere inside the same git work tree. In your home directory (or a filesystem root) only sessions started exactly there count.
-- Without a session id, the newest session wins. For `ai-baton <target>`, sessions of the target agent itself are skipped (handing Codex its own session makes little sense; use `codex resume` for that) unless you pass `--from <target>`.
+- Without a session id, the newest session wins. For `ai-handover <target>`, sessions of the target agent itself are skipped (handing Codex its own session makes little sense; use `codex resume` for that) unless you pass `--from <target>`.
 - Sessions with no user prompt are skipped.
 
 ## What is in a brief
@@ -94,7 +94,7 @@ The brief is built by fixed rules (no LLM call), so the same session always give
 
 On the command line the whole brief is passed as the first prompt when it fits. On Windows (about 8,000 characters, and npm `.cmd` shims cannot take multi-line arguments) the agent gets a one-line prompt telling it to read the brief file instead.
 
-Briefs are written to `.ai-baton/` in the current directory. ai-baton never edits your `.gitignore`; it reminds you to add `.ai-baton/` if it is missing.
+Briefs are written to `.ai-handover/` in the current directory. ai-handover never edits your `.gitignore`; it reminds you to add `.ai-handover/` if it is missing.
 
 ## Supported agents
 
@@ -113,7 +113,7 @@ Briefs are written to `.ai-baton/` in the current directory. ai-baton never edit
 ## Library
 
 ```js
-import { listSessions, readSession, toBrief, deriveFacts, parsers } from 'ai-baton';
+import { listSessions, readSession, toBrief, deriveFacts, parsers } from 'ai-handover';
 
 const [latest] = await listSessions({ cwd: process.cwd() }); // newest first, cheap metadata only
 if (latest) {
@@ -127,13 +127,13 @@ if (latest) {
 - `readSession(refOrFileOrId, opts?)` returns a `Session`: `{ agent, id, cwd, title?, startedAt, updatedAt, gitBranch?, model?, file, messages: [{ role, text, timestamp?, toolCalls?: [{ name, input, output?, isError? }] }] }`.
 - `toBrief(session, { maxTokens?, lastAssistant?, target? })` returns the Markdown brief.
 - `deriveFacts(session)` returns `{ filesTouched, commandsRun, firstUserGoal, lastUserGoal, todos }`.
-- `parsers.claude | codex | gemini | opencode | pi` expose `list()` and `read()` per agent; `ai-baton/parsers` also exports the low-level file parsers and path helpers.
+- `parsers.claude | codex | gemini | opencode | pi` expose `list()` and `read()` per agent; `ai-handover/parsers` also exports the low-level file parsers and path helpers.
 
 Types are written as JSDoc in [src/schema.js](src/schema.js).
 
 ## Privacy
 
-Everything stays on your machine. ai-baton only reads local session files (SQLite databases are opened read-only), writes the brief to `.ai-baton/` in your project, and makes no network requests. Briefs contain parts of your conversations, so review them before sharing and keep `.ai-baton/` out of version control.
+Everything stays on your machine. ai-handover only reads local session files (SQLite databases are opened read-only), writes the brief to `.ai-handover/` in your project, and makes no network requests. Briefs contain parts of your conversations, so review them before sharing and keep `.ai-handover/` out of version control.
 
 ## Requirements
 

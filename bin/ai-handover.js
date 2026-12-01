@@ -6,7 +6,7 @@ main(process.argv.slice(2)).then(
     process.exitCode = code;
   },
   (err) => {
-    process.stderr.write(`ai-baton: unexpected error: ${err && err.stack ? err.stack : err}\n`);
+    process.stderr.write(`ai-handover: unexpected error: ${err && err.stack ? err.stack : err}\n`);
     process.exitCode = 1;
   },
 );

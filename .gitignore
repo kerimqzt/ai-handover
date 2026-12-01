@@ -1,6 +1,6 @@
 node_modules/
 *.tgz
-.ai-baton/
+.ai-handover/
 coverage/
 .DS_Store
 Thumbs.db

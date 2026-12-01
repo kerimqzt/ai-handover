@@ -1,5 +1,5 @@
 {
-  "name": "ai-baton",
+  "name": "ai-handover",
   "version": "0.1.0",
   "description": "Hand off a coding-agent session to another agent: reads Claude Code, Codex, Gemini CLI, OpenCode and Pi sessions from disk and writes a compact handoff brief.",
   "keywords": [
@@ -22,12 +22,15 @@
   ],
   "license": "MIT",
   "author": "kerimqzt",
-  "repository": "github:kerimqzt/ai-baton",
-  "homepage": "https://github.com/kerimqzt/ai-baton#readme",
-  "bugs": "https://github.com/kerimqzt/ai-baton/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kerimqzt/ai-handover.git"
+  },
+  "homepage": "https://github.com/kerimqzt/ai-handover#readme",
+  "bugs": "https://github.com/kerimqzt/ai-handover/issues",
   "type": "module",
   "bin": {
-    "ai-baton": "bin/ai-baton.js"
+    "ai-handover": "bin/ai-handover.js"
   },
   "main": "./src/index.js",
   "exports": {

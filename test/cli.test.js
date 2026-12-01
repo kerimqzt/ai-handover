@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { makeFakeHome } from './helpers.js';
 
-const BIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'ai-baton.js');
+const BIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'ai-handover.js');
 
 /** @type {Awaited<ReturnType<typeof makeFakeHome>>} */
 let fake;
@@ -32,7 +32,7 @@ test('--version and --help', () => {
   const h = run(['--help']);
   assert.equal(h.code, 0);
   assert.match(h.stdout, /Usage:/);
-  assert.match(h.stdout, /ai-baton <target>/);
+  assert.match(h.stdout, /ai-handover <target>/);
 });
 
 test('list --json shows this project\'s sessions from every agent', () => {
@@ -118,11 +118,11 @@ test('brief --json emits the common schema', () => {
 test('<target> writes the brief and prints the command when the CLI is missing', () => {
   const r = run(['codex']);
   assert.equal(r.code, 0, r.stderr);
-  assert.match(r.stdout, /Handoff brief from Claude Code session 11111111 written to \.ai-baton[\\/]brief-\d{8}-\d{6}\.md/);
+  assert.match(r.stdout, /Handoff brief from Claude Code session 11111111 written to \.ai-handover[\\/]brief-\d{8}-\d{6}\.md/);
   assert.match(r.stdout, /Codex CLI \(codex\) was not found on PATH/);
-  assert.match(r.stdout, /codex "Read the handoff brief in \.ai-baton\/brief-\d{8}-\d{6}\.md and continue/);
-  assert.match(r.stdout, /add "\.ai-baton\/" to your \.gitignore/);
-  const files = fs.readdirSync(path.join(fake.project, '.ai-baton'));
+  assert.match(r.stdout, /codex "Read the handoff brief in \.ai-handover\/brief-\d{8}-\d{6}\.md and continue/);
+  assert.match(r.stdout, /add "\.ai-handover\/" to your \.gitignore/);
+  const files = fs.readdirSync(path.join(fake.project, '.ai-handover'));
   assert.ok(files.some((f) => /^brief-.*\.md$/.test(f)));
 
   const g = run(['gemini', '--no-launch']);
@@ -153,7 +153,7 @@ test('<target> launches the agent CLI found on PATH with the prompt', () => {
   assert.equal(r.status, 7, `exit code of the child is passed through (stderr: ${r.stderr})`);
   assert.match(r.stdout, /Starting Codex CLI/);
   const got = fs.readFileSync(record, 'utf8');
-  if (process.platform === 'win32') assert.match(got, /Read the handoff brief in \.ai-baton\/brief-\d{8}-\d{6}\.md and continue/);
+  if (process.platform === 'win32') assert.match(got, /Read the handoff brief in \.ai-handover\/brief-\d{8}-\d{6}\.md and continue/);
   else {
     assert.match(got, /^# Handoff brief: Add dark mode toggle/, 'the whole brief is the first prompt');
     assert.match(got, /Continue from here\.\n?\|$/);

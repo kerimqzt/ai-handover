@@ -1,6 +1,6 @@
 # Session formats
 
-How each coding agent stores its sessions on disk, and what ai-baton reads.
+How each coding agent stores its sessions on disk, and what ai-handover reads.
 Everything below was checked against the agents' source code (links pinned
 to the commit that was read) and, where real sessions existed on the
 developer machine, against real files. Real session contents were only used
@@ -23,7 +23,7 @@ Common rules in every parser:
 - Files are streamed line by line (`readline`), so very large sessions do
   not have to fit in memory as one string.
 - A line that is not valid JSON is skipped (with a note when
-  `AI_BATON_DEBUG=1` / `--debug`). Record types the parser does not know are
+  `AI_HANDOVER_DEBUG=1` / `--debug`). Record types the parser does not know are
   ignored, so new agent versions degrade gracefully instead of crashing.
 - Thinking/reasoning blocks are never copied into the brief.
 - Tool inputs are trimmed (long strings cut) and tool outputs are cut to
@@ -49,9 +49,9 @@ projects dir `join(ot(), "projects")`).
 32-bit Java-style string hash of the original path
 (`h = (h << 5) - h + charCode | 0`). Examples: `C:\Users\dev\app` →
 `C--Users-dev-app`, `/home/dev/my_app` → `-home-dev-my-app`. Non-ASCII
-letters (e.g. `İ`) also become `-`. The encoding is lossy, so ai-baton also
+letters (e.g. `İ`) also become `-`. The encoding is lossy, so ai-handover also
 checks the `cwd` field inside the file. (`CLAUDE_CODE_PROJECT_DIR_NAME` can
-override the folder name inside Claude Code; ai-baton does not use it.)
+override the folder name inside Claude Code; ai-handover does not use it.)
 
 **Records.** One JSON object per line. Relevant `type`s:
 
@@ -64,7 +64,7 @@ override the folder name inside Claude Code; ai-baton does not use it.)
   `<local-command-stdout>`.
 - `assistant`: `message {id, model, content[]}` with `text`, `thinking`
   and `tool_use {id, name, input}` blocks. One API message is streamed as
-  several records sharing `message.id`; ai-baton merges them.
+  several records sharing `message.id`; ai-handover merges them.
   `isApiErrorMessage: true` marks errors such as usage-limit messages.
 - `system` (`subtype: compact_boundary`, ...), `attachment`, `summary`
   (older title), `ai-title` / `custom-title` (session title),
@@ -72,7 +72,7 @@ override the folder name inside Claude Code; ai-baton does not use it.)
   that are ignored.
 - Every message record has `uuid`, `parentUuid`, `sessionId`, `cwd`,
   `gitBranch`, `timestamp`, `isSidechain`. Rewinding/editing a prompt leaves
-  the old branch in the file; ai-baton keeps only the chain from the last
+  the old branch in the file; ai-handover keeps only the chain from the last
   record back to the root (following `logicalParentUuid` across compaction
   boundaries). Sidechain records are skipped.
 
@@ -98,10 +98,10 @@ Sources: <https://github.com/openai/codex> at `main` (`51957a2`,
 `find_codex_home`; path: `codex-rs/rollout/src/recorder.rs`
 `precompute_new_rollout_path`; names: `codex-rs/rollout/src/rollout_file_name.rs`,
 which also allows `-<thread>_<rollout id>.jsonl`). Archived sessions go to
-`$CODEX_HOME/archived_sessions/` (not listed by ai-baton). Files older than
+`$CODEX_HOME/archived_sessions/` (not listed by ai-handover). Files older than
 7 days may be zstd-compressed to `.jsonl.zst` when the off-by-default
 `local_thread_store_compression` feature is on
-(`codex-rs/rollout/src/compression.rs`); ai-baton reads them when Node has
+(`codex-rs/rollout/src/compression.rs`); ai-handover reads them when Node has
 `zlib.createZstdDecompress` (Node >= 22.15). SQLite databases
 (`state_5.sqlite`, `thread_history_1.sqlite`, ...) only supplement the JSONL
 files, which remain the durable format (`codex-rs/thread-store/src/local/mod.rs`).
@@ -134,9 +134,9 @@ Thread names come from `$CODEX_HOME/session_index.jsonl`
   both.
 - Very old rollouts (before ~September 2025, e.g. rust-v0.20/0.31) have a
   bare header line `{id, timestamp, instructions}` followed by bare response
-  items and `{"record_type":"state"}` lines; ai-baton reads these too.
+  items and `{"record_type":"state"}` lines; ai-handover reads these too.
 
-ai-baton prefers the event stream for user and assistant text (it never
+ai-handover prefers the event stream for user and assistant text (it never
 contains injected context). When only `response_item` messages exist, user
 messages that start with Codex's injected markers (`<environment_context>`,
 `<user_instructions>`, `# AGENTS.md instructions`, `<user_shell_command>`,
@@ -170,7 +170,7 @@ where `<home>` is `$GEMINI_CLI_HOME` or the OS home directory
 file name: `packages/core/src/services/chatRecordingService.ts`). Subagent
 chats live in `chats/<parent session id>/` and are not listed. Under the
 macOS `sandbox-exec` sandbox the runtime dir is `~/.cache/.gemini` (not
-handled by ai-baton).
+handled by ai-handover).
 
 **Project id.** Current versions keep a registry
 `<home>/.gemini/projects.json` = `{"projects": {"<normalized path>": "<slug>"}}`
@@ -180,7 +180,7 @@ lower-cased base name with non-`[a-z0-9]` characters turned into `-`,
 de-duplicated as `slug-1`, `slug-2`, ...; each slug dir also holds a
 `.project_root` file with the normalized path. Older versions used
 `sha256(path.resolve(cwd))` as hex (`storage.ts` `getFilePathHash`); the
-migration copies (does not move) hash dirs to slug dirs. ai-baton reads the
+migration copies (does not move) hash dirs to slug dirs. ai-handover reads the
 registry and `.project_root` markers, and also checks the hash dir of the
 current directory.
 
@@ -199,10 +199,10 @@ resultDisplay}], thoughts?, tokens?, model?}`.
   `{"$set": {...}}` merges metadata (`summary`, `lastUpdated`, ...; a
   deprecated `$set.messages` replaces all messages); `{"$rewindTo": id}`
   drops that message and everything after it; `{"$patch": {...}}` updates
-  content / tool results, removes or reorders messages. ai-baton applies
+  content / tool results, removes or reorders messages. ai-handover applies
   the same rules.
 - User messages that start with `/`, `?`, `<session_context>` or
-  `<hook_context>` are commands or injected context, not prompts; ai-baton
+  `<hook_context>` are commands or injected context, not prompts; ai-handover
   skips them like Gemini CLI does (`packages/core/src/utils/sessionUtils.ts`
   `isIgnoredUserContent`).
 
@@ -228,10 +228,10 @@ on every OS including Windows (`xdg-basedir`;
 `packages/opencode/src/global/index.ts`). The database is `opencode.db`, or
 `opencode-<channel>.db` for non-default release channels;
 `OPENCODE_DB` overrides the path
-(`packages/core/src/database/database.ts` on `v1`). ai-baton reads all
+(`packages/core/src/database/database.ts` on `v1`). ai-handover reads all
 `opencode*.db` files in the data dir.
 
-**SQLite needs Node >= 22.13** (22.5 to 22.12 behind `--experimental-sqlite`). ai-baton uses the built-in `node:sqlite`
+**SQLite needs Node >= 22.13** (22.5 to 22.12 behind `--experimental-sqlite`). ai-handover uses the built-in `node:sqlite`
 module, opened read-only. On older Node versions OpenCode SQLite sessions
 are skipped with a notice; everything else works.
 
@@ -252,9 +252,9 @@ be stored with forward slashes.
 `storage/message/<sessionID>/<messageID>.json`,
 `storage/part/<messageID>/<partID>.json`, `storage/todo/<sessionID>.json`
 (`packages/opencode/src/storage/storage.ts` @ v1.1.65; migrated once by
-`json-migration.ts` in v1.2.0). ai-baton still reads this layout.
+`json-migration.ts` in v1.2.0). ai-handover still reads this layout.
 
-**2.x tables (experimental in ai-baton).** `session_v2`, `session_message
+**2.x tables (experimental in ai-handover).** `session_v2`, `session_message
 (id, session_id, type, seq, data)` and `session_part (message_id, ordinal,
 data)` (`packages/core/src/session/sql.ts`,
 `packages/schema/src/session-message.ts` on `dev`). Message types: `user
@@ -262,7 +262,7 @@ data)` (`packages/core/src/session/sql.ts`,
 model {id}}` (content usually stored as `session_part` rows ordered by
 `ordinal`, followed by inline content: `packages/core/src/session/history.ts`),
 `shell {command, output}`, `compaction {summary}`, `synthetic`, `system`,
-... 2.x no longer writes the 1.x tables; ai-baton reads `session_v2` first
+... 2.x no longer writes the 1.x tables; ai-handover reads `session_v2` first
 and falls back to the 1.x tables for sessions that were not imported.
 
 **Tools.** `edit` / `write` (`filePath`, `path` in 2.x), `multiedit`,
@@ -291,7 +291,7 @@ its leading `/` or `\` removed and `/`, `\`, `:` replaced by `-`
 `getDefaultSessionDirPath`); e.g. `/home/dev/app` → `--home-dev-app--`,
 `D:\Work\My App` → `--D--Work-My App--`. With `--session-dir` /
 `$PI_CODING_AGENT_SESSION_DIR` all sessions are stored flat in one folder
-and filtered by the header `cwd`; ai-baton honours the environment variable.
+and filtered by the header `cwd`; ai-handover honours the environment variable.
 
 **Format** (`session-manager.ts`, `docs/session-format.md`). First line:
 `{type: "session", version: 3, id, timestamp, cwd, parentSession?}`. Then
@@ -300,7 +300,7 @@ entries `{type, id, parentId, timestamp, ...}`: `message {message}`,
 {summary, firstKeptEntryId}`, `branch_summary`, `session_info {name}`,
 `label`, `custom`, `custom_message`, `usage`, `context_edit`. Entries form
 a tree; the active branch is the chain from the last entry back to the
-root, which is what ai-baton keeps. Messages (`packages/ai/src/types.ts`):
+root, which is what ai-handover keeps. Messages (`packages/ai/src/types.ts`):
 `user {content}`, `assistant {content[text|thinking|toolCall{id, name,
 arguments}], model, stopReason, errorMessage?}`, `toolResult {toolCallId,
 toolName, content, isError}`, plus `bashExecution {command, output,
@@ -319,7 +319,7 @@ a TTY.
 
 ## Launching the next agent
 
-`ai-baton <target>` writes the brief to `.ai-baton/brief-<UTC time>.md` and
+`ai-handover <target>` writes the brief to `.ai-handover/brief-<UTC time>.md` and
 starts the target with an initial prompt:
 
 | Target | Command |

@@ -10,7 +10,7 @@ import { fixtureFile, makeFakeHome } from './helpers.js';
 const CWD = process.platform === 'win32' ? 'C:\\work\\demo-app' : '/work/demo-app';
 let tmp;
 before(() => {
-  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-baton-parsers-'));
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-handover-parsers-'));
 });
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 

@@ -1,8 +1,8 @@
 /**
- * ai-baton library entry point.
+ * ai-handover library entry point.
  *
  * @example
- * import { listSessions, readSession, toBrief } from 'ai-baton';
+ * import { listSessions, readSession, toBrief } from 'ai-handover';
  * const [latest] = await listSessions({ cwd: process.cwd() });
  * if (latest) console.log(toBrief(await readSession(latest)));
  */

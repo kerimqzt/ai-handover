@@ -37,7 +37,7 @@ export function fixtureFile(rel, cwd, dir) {
  * @returns {Promise<{ root: string, home: string, project: string, env: NodeJS.ProcessEnv, hasSqlite: boolean, cleanup: () => void }>}
  */
 export async function makeFakeHome() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-baton-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-handover-test-'));
   const home = path.join(root, 'home');
   const project = path.join(root, 'work', 'demo-app');
   const other = path.join(root, 'work', 'other-app');
@@ -92,7 +92,7 @@ export async function makeFakeHome() {
     PI_CODING_AGENT_SESSION_DIR: '',
     OPENCODE_DB: '',
     PATH: path.join(root, 'empty-bin'), // no agent CLIs: launching must fall back to printing the command
-    AI_BATON_DEBUG: '',
+    AI_HANDOVER_DEBUG: '',
   };
   fs.mkdirSync(env.PATH, { recursive: true });
   for (const k of Object.keys(env)) if (env[k] === '') delete env[k];
@@ -107,7 +107,7 @@ function walk(dir) {
 
 /**
  * Create a SQLite DB with the OpenCode v1 and v2 session tables (only the
- * columns ai-baton reads) filled from fixtures/opencode/sqlite-rows.json.
+ * columns ai-handover reads) filled from fixtures/opencode/sqlite-rows.json.
  * @param {string} file
  * @param {string} cwd
  */
