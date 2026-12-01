@@ -1,0 +1,50 @@
+{
+  "name": "ai-baton",
+  "version": "0.1.0",
+  "description": "Hand off a coding-agent session to another agent: reads Claude Code, Codex, Gemini CLI, OpenCode and Pi sessions from disk and writes a compact handoff brief.",
+  "keywords": [
+    "ai",
+    "agent",
+    "coding-agent",
+    "handoff",
+    "session",
+    "context",
+    "transcript",
+    "cli",
+    "claude-code",
+    "codex",
+    "codex-cli",
+    "gemini-cli",
+    "opencode",
+    "pi",
+    "pi-coding-agent",
+    "usage-limit"
+  ],
+  "license": "MIT",
+  "author": "kerimqzt",
+  "repository": "github:kerimqzt/ai-baton",
+  "homepage": "https://github.com/kerimqzt/ai-baton#readme",
+  "bugs": "https://github.com/kerimqzt/ai-baton/issues",
+  "type": "module",
+  "bin": {
+    "ai-baton": "bin/ai-baton.js"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./parsers": "./src/agents/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "docs/formats.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
