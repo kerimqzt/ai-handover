@@ -259,7 +259,9 @@ export async function parseGeminiFile(file, options) {
     const ts = toIso(r.timestamp);
     if (r.type === 'user') {
       const text = textOf(r.displayContent ?? r.content).trim();
-      if (text) out.push({ role: 'user', text: capText(text, o), timestamp: ts });
+      // Same filter as Gemini CLI's isIgnoredUserContent(): slash/help
+      // commands and injected <session_context>/<hook_context> blocks.
+      if (text && !/^(\/|\?|<session_context>|<hook_context>)/.test(text)) out.push({ role: 'user', text: capText(text, o), timestamp: ts });
     } else if (r.type === 'gemini') {
       if (typeof r.model === 'string' && r.model) session.model = r.model;
       /** @type {Message} */

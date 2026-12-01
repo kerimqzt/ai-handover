@@ -201,6 +201,10 @@ resultDisplay}], thoughts?, tokens?, model?}`.
   drops that message and everything after it; `{"$patch": {...}}` updates
   content / tool results, removes or reorders messages. ai-baton applies
   the same rules.
+- User messages that start with `/`, `?`, `<session_context>` or
+  `<hook_context>` are commands or injected context, not prompts; ai-baton
+  skips them like Gemini CLI does (`packages/core/src/utils/sessionUtils.ts`
+  `isIgnoredUserContent`).
 
 **Tools.** `replace` and `write_file` (`file_path`), `run_shell_command`
 (`command`), `write_todos` (`todos[{description, status}]`)
